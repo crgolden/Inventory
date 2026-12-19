@@ -340,7 +340,7 @@ What a browser adds that jsdom cannot is **layout**, which `manual-chat-panel.la
 
 1. From `inventory.client/`: `npm ci`, `npm run lint`, `npm run typecheck:e2e`, `npm run typecheck:spec`,
    `npm run lint:css`, `npm run audit` (fails on a high or critical advisory)
-2. Build solution (`dotnet build --no-incremental --configuration Release /p:AngularConfiguration=e2e /p:RestoreLockedMode=true -warnaserror`), under which Angular uses `environment.e2e.ts`. `dotnet publish` rebuilds Angular without the override, producing the `production` bundle for the deployed artifact.
+2. Build solution (`dotnet build --no-incremental --configuration Release /p:AngularConfiguration=e2e -warnaserror`), under which Angular uses `environment.e2e.ts`. `dotnet publish` rebuilds Angular without the override, producing the `production` bundle for the deployed artifact.
 3. ReSharper inspection (`jb inspectcode`)
 4. Backend unit tests with coverage (`dotnet coverlet … --filter-trait Category=Unit`, OpenCover → `coverage.opencover.xml`)
 5. Cache + install Playwright Chromium, which the `browser` Vitest project needs as well as the E2E suite

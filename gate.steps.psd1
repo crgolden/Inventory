@@ -13,7 +13,6 @@
         Before              = @{ 'inventory.client/e2e/' = @('npx', '--no', '--', 'bddgen') }
     }
     Steps    = @(
-        @{ Name = 'Regenerate lock files and push'; Delivery = $true }
         @{ Name = 'Install SonarQube Cloud scanner'; Tool = 'dotnet-sonarscanner'; Inputs = @('*') }
         @{ Name = 'Install npm dependencies'; NodeInstall = @('tsc', 'ng'); WorkingDirectory = 'inventory.client'; Inputs = @('*'); Always = $true }
         @{ Name = 'Restore local tools'; Run = @('dotnet', 'tool', 'restore'); Inputs = @('dotnet-tools.json'); Always = $true }
@@ -77,7 +76,7 @@
             Sonar  = 'build'
             Needs  = @('Install npm dependencies')
             Inputs = @('*')
-            Run    = @('dotnet', 'build', '--no-incremental', '--configuration', 'Release', '/p:AngularConfiguration=e2e', '/p:RestoreLockedMode=true', '/nodeReuse:false', '-warnaserror')
+            Run    = @('dotnet', 'build', '--no-incremental', '--configuration', 'Release', '/p:AngularConfiguration=e2e', '/nodeReuse:false', '-warnaserror')
         }
         @{
             Name   = 'ReSharper inspection (jb inspectcode)'

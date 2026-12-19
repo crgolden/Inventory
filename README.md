@@ -115,7 +115,7 @@ npm run typecheck:e2e
 npm run typecheck:spec
 npm run lint:css
 npm run audit
-dotnet build --no-incremental --configuration Release /p:AngularConfiguration=e2e /p:RestoreLockedMode=true -warnaserror
+dotnet build --no-incremental --configuration Release /p:AngularConfiguration=e2e -warnaserror
 dotnet jb inspectcode Inventory.slnx --no-build -e=WARNING --output=inspectcode.sarif --exclude="**/coverage/**;**/dist/**;**/node_modules/**;**/bin/**;**/obj/**"
 dotnet test --project Inventory.Tests.Unit --no-build --configuration Release -- --filter-trait "Category=Unit"
 npm run playwright:install
