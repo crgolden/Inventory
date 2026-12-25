@@ -286,6 +286,11 @@ chat (`#manual-chat-send`) is deliberately excluded — it calls Azure OpenAI. I
 gate**. The `synthetic` project exists only when `WalkerBaseUrl` is set, the config's fleet-standard switch that also
 disables `webServer` and points `baseURL` at the deployed app, so a run without it has no walker to collect.
 
+**A walk installs, builds and audits nothing.** The deploy workflow packages the walker and its installed packages
+before any test runs, and `publish-walker` puts that package (`walker.tar.gz`) on the `walker` release once the deploy
+has succeeded. The scheduled run downloads it, so the walker always comes from the commit that is running and a
+package feed or advisory cannot fail a walk. A walker fix reaches the schedule when it deploys.
+
 Environment contract:
 
 | Variable | Meaning |
@@ -357,7 +362,7 @@ indistinguishable from a suite that passed without it; and a run that stopped pa
 non-zero count, which only a floor catches. Adding or removing a scenario changes the floor in the same
 change.
 
-There is no post-deploy job. The deployed app is exercised by the scheduled **synthetic walker**
+The only post-deploy job is `publish-walker`, which tests nothing. The deployed app is exercised by the scheduled **synthetic walker**
 (`.github/workflows/synthetic.yml`), which runs from the same TypeScript suite under its own project.
 
 ### Playwright browser cache

@@ -15,7 +15,8 @@
     Steps    = @(
         @{ Name = 'Install SonarQube Cloud scanner'; Tool = 'dotnet-sonarscanner'; Inputs = @('*') }
         @{ Name = 'Install npm dependencies'; NodeInstall = @('tsc', 'ng'); WorkingDirectory = 'inventory.client'; Inputs = @('*'); Always = $true }
-        @{ Name = 'Restore local tools'; Run = @('dotnet', 'tool', 'restore'); Inputs = @('dotnet-tools.json'); Always = $true }
+        @{ Name = 'Package the walker'; Delivery = $true }
+        @{ Name = 'Restore local tools';Run = @('dotnet', 'tool', 'restore'); Inputs = @('dotnet-tools.json'); Always = $true }
         @{
             Name             = 'Lint'
             Tier             = 'Fast'
@@ -160,5 +161,6 @@
         @{ Name = 'End Sonar analysis'; Sonar = 'end'; Needs = @('Begin Sonar analysis', 'Build with dotnet'); Inputs = @('*'); Run = @('dotnet-sonarscanner', 'end') }
         @{ Name = 'Fail on open Sonar issues'; Sonar = 'issues'; Needs = @('End Sonar analysis'); Inputs = @('*') }
         @{ Name = 'Run the app on .NET 11'; Delivery = $true }
+        @{ Name = 'Publish the walker build'; Delivery = $true }
     )
 }
