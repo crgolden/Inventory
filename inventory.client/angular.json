@@ -102,7 +102,7 @@
           "defaultConfiguration": "development",
           "options": {
             "proxyConfig": "src/proxy.conf.json",
-            "port": 44212
+            "port": 4212
           }
         },
         "test": {

@@ -1,4 +1,4 @@
-export const AppPaths = {
+export const APP_PATHS = {
   catalog: 'catalog',
   products: 'products',
   userSession: 'user-session',
@@ -7,14 +7,18 @@ export const AppPaths = {
   edit: 'edit',
 } as const;
 
+const ROOT_URL = '/';
+
+export const INDEX_PATH = ROOT_URL.slice(1);
+
 export const ROUTE_ID_PARAMETER = 'id';
 
-export const CATALOG_URL = `/${AppPaths.catalog}`;
+export const CATALOG_URL = `/${APP_PATHS.catalog}`;
 
-export const PRODUCTS_URL = `/${AppPaths.products}`;
+export const PRODUCTS_URL = `/${APP_PATHS.products}`;
 
-export const CATALOG_NOT_FOUND_URL = `${CATALOG_URL}/${AppPaths.notFound}`;
+export const CATALOG_NOT_FOUND_URL = `${CATALOG_URL}/${APP_PATHS.notFound}`;
 
-export const PRODUCTS_NOT_FOUND_URL = `${PRODUCTS_URL}/${AppPaths.notFound}`;
+export const PRODUCTS_NOT_FOUND_URL = `${PRODUCTS_URL}/${APP_PATHS.notFound}`;
 
-export const NEW_PRODUCT_URL = `${PRODUCTS_URL}/${AppPaths.newProduct}`;
+export const NEW_PRODUCT_URL = `${PRODUCTS_URL}/${APP_PATHS.newProduct}`;

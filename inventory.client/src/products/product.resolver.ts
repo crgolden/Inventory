@@ -1,8 +1,9 @@
 import { inject } from '@angular/core';
 import { ResolveFn, Router } from '@angular/router';
 import { catchError, EMPTY } from 'rxjs';
-import { HttpErrorResponse } from '@angular/common/http';
+import { HttpErrorResponse, HttpStatusCode } from '@angular/common/http';
 import { PRODUCTS_NOT_FOUND_URL, PRODUCTS_URL, ROUTE_ID_PARAMETER } from '../app/app-paths';
+import { statusCodeOf } from '../http-status';
 import { InventoryItemView } from './inventory-item.model';
 import { ProductService } from './product.service';
 
@@ -18,7 +19,7 @@ export const productResolver: ResolveFn<InventoryItemView> = route => {
 
   return productService.getById(id).pipe(
     catchError((err: HttpErrorResponse) => {
-      if (err.status === 404) {
+      if (statusCodeOf(err) === HttpStatusCode.NotFound) {
         void router.navigate([PRODUCTS_NOT_FOUND_URL]);
       } else {
         void router.navigate([PRODUCTS_URL]);

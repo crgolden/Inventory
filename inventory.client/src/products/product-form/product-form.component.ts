@@ -24,10 +24,15 @@ import {
   dateTimeLocalInputToUtcInstant,
   utcInstantToDateTimeLocalInput,
 } from '../../datetime-local';
+import { PAGE_TITLES, pageTitle } from '../../page-title';
 
 export function sharedFactsNotSavedMessage(status: number): string {
   return `Your own details were saved, but the shared product facts were not (${status}).`;
 }
+
+const NEW_PRODUCT_NOT_OPENED = 'Saved, but the new product could not be opened. Find it in your list.';
+
+const TEMPLATE_URL = './product-form.component.html';
 
 @Component({
   selector: 'app-product-form',
@@ -39,7 +44,7 @@ export function sharedFactsNotSavedMessage(status: number): string {
     ButtonPrimaryDirective,
     ButtonGhostDirective,
   ],
-  templateUrl: './product-form.component.html',
+  templateUrl: TEMPLATE_URL,
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class ProductFormComponent implements OnInit {
@@ -91,7 +96,7 @@ export class ProductFormComponent implements OnInit {
     if (id) {
       this.editId.set(id);
       this.isEdit.set(true);
-      this.titleService.setTitle('Inventory | Edit Product');
+      this.titleService.setTitle(pageTitle(PAGE_TITLES.editProduct));
       const item = this.route.snapshot.data['product'] as InventoryItemView | undefined;
       if (item) {
         this.editCatalogProductId.set(item.catalogProductId);
@@ -101,7 +106,7 @@ export class ProductFormComponent implements OnInit {
         });
       }
     } else {
-      this.titleService.setTitle('Inventory | New Product');
+      this.titleService.setTitle(pageTitle(PAGE_TITLES.newProduct));
     }
   }
 
@@ -135,7 +140,7 @@ export class ProductFormComponent implements OnInit {
       })
     ).subscribe(newId => {
       if (newId === null) {
-        this.error.set('Saved, but the new product could not be opened. Find it in your list.');
+        this.error.set(NEW_PRODUCT_NOT_OPENED);
         return;
       }
 

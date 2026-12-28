@@ -60,7 +60,7 @@
         [disabled]="streaming()"
       ></textarea>
       <button id="manual-chat-send" crgButtonPrimary (click)="send()"
-        [disabled]="!input().trim() || streaming()">
+        [disabled]="!input()?.trim() || streaming()">
         Send
       </button>
     </div>

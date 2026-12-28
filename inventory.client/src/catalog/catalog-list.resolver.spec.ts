@@ -3,10 +3,13 @@ import { Observable, of, throwError } from 'rxjs';
 import { newCount, newText } from '@crgolden/modules/testing';
 import { CATALOG_PAGE_SIZE, catalogListResolver } from './catalog-list.resolver';
 import { CatalogPage, CatalogParams, CatalogService } from './catalog.service';
-import { CatalogSortDirections } from './catalog-sort-directions';
-import { CatalogSortColumns } from './catalog-api';
+import { CATALOG_SORT_DIRECTIONS } from './catalog-sort-directions';
+import { FIRST_PAGE } from './catalog-query';
+import { CATALOG_SORT_COLUMNS } from './catalog-api';
 
-const PAGE = { items: [], total: 0 } as CatalogPage;
+const NO_ROWS = 0;
+
+const PAGE: CatalogPage = { items: [], total: NO_ROWS };
 
 function run(
   service: Partial<CatalogService>,
@@ -42,7 +45,7 @@ describe('catalogListResolver', () => {
     });
 
     expect(received?.pageSize).toBe(CATALOG_PAGE_SIZE);
-    expect(received?.page).toBe(1);
+    expect(received?.page).toBe(FIRST_PAGE);
   });
 
   it('server-renders the page the URL asks for, so a shared deep link is not page one', async () => {
@@ -57,13 +60,30 @@ describe('catalogListResolver', () => {
           return of(PAGE);
         },
       },
-      { page: String(requestedPage), orderBy: CatalogSortColumns.brand, orderDir: CatalogSortDirections.desc, q: term },
+      { page: String(requestedPage), orderBy: CATALOG_SORT_COLUMNS.brand, orderDir: CATALOG_SORT_DIRECTIONS.desc, q: term },
     );
 
     expect(received?.page).toBe(requestedPage);
-    expect(received?.orderBy).toBe(CatalogSortColumns.brand);
-    expect(received?.orderDir).toBe(CatalogSortDirections.desc);
+    expect(received?.orderBy).toBe(CATALOG_SORT_COLUMNS.brand);
+    expect(received?.orderDir).toBe(CATALOG_SORT_DIRECTIONS.desc);
     expect(received?.search).toBe(term);
+  });
+
+  it('asks for the whole catalog when the URL carries an empty term', async () => {
+    let received: CatalogParams | undefined;
+
+    await run(
+      {
+        getAll: (params: CatalogParams) => {
+          received = params;
+          return of(PAGE);
+        },
+      },
+      { q: document.createElement('input').value },
+    );
+
+    expect(received?.pageSize).toBe(CATALOG_PAGE_SIZE);
+    expect(received?.search).toBeUndefined();
   });
 
   it('ignores a page that is not a positive whole number', async () => {
@@ -79,7 +99,7 @@ describe('catalogListResolver', () => {
       { page: String(-newCount()) },
     );
 
-    expect(received?.page).toBe(1);
+    expect(received?.page).toBe(FIRST_PAGE);
   });
 
   it('degrades to null so the route activates and the page reports the failure', async () => {

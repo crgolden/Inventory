@@ -3,7 +3,7 @@ import { newId } from '@crgolden/modules/testing';
 import { createProduct, newProduct } from '../ci-products';
 import { productIdFromDetailPage, showOnlyProduct } from '../product-list';
 import { CSRF_HEADERS } from '../product-sweep';
-import { AppPaths, NEW_PRODUCT_URL, PRODUCTS_NOT_FOUND_URL, PRODUCTS_URL } from '../../src/app/app-paths';
+import { APP_PATHS, NEW_PRODUCT_URL, PRODUCTS_NOT_FOUND_URL, PRODUCTS_URL } from '../../src/app/app-paths';
 import { PRODUCT_ROW_ID_PREFIX, confirmDeleteProductId, deleteProductId } from '../../src/product-row-ids';
 import { INVENTORY_ITEMS_URL } from '../../src/products/products-api';
 import { viewProductId } from '../../src/view-product-ids';
@@ -52,7 +52,7 @@ When('I view that product from my list', async ({ page, ctx }) => {
 When('I rename that product', async ({ page, ctx }) => {
   const product = ctx.ownedProduct;
   const renamed = newProduct();
-  await page.goto(`${PRODUCTS_URL}/${product.id}/${AppPaths.edit}`);
+  await page.goto(`${PRODUCTS_URL}/${product.id}/${APP_PATHS.edit}`);
   const nameInput = page.locator('#name');
   await nameInput.clear();
   await nameInput.fill(renamed.name);
@@ -109,6 +109,6 @@ Then('I am told the product was not found', async ({ page }) => {
 });
 
 Then("I see the manual finder beside that product's details", async ({ page, ctx }) => {
-  await expect(page).toHaveURL(new RegExp(`${PRODUCTS_URL}/${ctx.ownedProduct.id}/${AppPaths.edit}$`));
+  await expect(page).toHaveURL(new RegExp(`${PRODUCTS_URL}/${ctx.ownedProduct.id}/${APP_PATHS.edit}$`));
   await expect(page.locator('#manual-chat-toggle')).toBeVisible();
 });

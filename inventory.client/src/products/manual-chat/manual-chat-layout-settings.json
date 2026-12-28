@@ -1,4 +1,6 @@
 {
   "phoneViewport": { "width": 390, "height": 844 },
-  "wideViewport": { "width": 1280, "height": 900 }
+  "wideViewport": { "width": 1280, "height": 900 },
+  "replyParagraphs": { "fewest": 8, "ceiling": 12 },
+  "messagesOverflowingThePanel": { "fewest": 6, "ceiling": 10 }
 }

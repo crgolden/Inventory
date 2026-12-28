@@ -1,23 +1,22 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { AppComponent } from './app.component';
 import { BFF_LOGIN_URL, SILENT_LOGIN_PROMPT, SILENT_LOGIN_SOURCE } from '../auth/auth-contract';
-import { AppPaths } from './app-paths';
-import { RouterOutlet } from '@angular/router';
+import { APP_PATHS, INDEX_PATH } from './app-paths';
+import { provideRouter, RouterOutlet, Routes } from '@angular/router';
 import { NavMenuComponent } from '../nav-menu/nav-menu.component';
 import { Component, signal, ChangeDetectionStrategy } from '@angular/core';
 import { By } from '@angular/platform-browser';
-import { provideRouter, Routes } from '@angular/router';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { provideHttpClient, withXhr } from '@angular/common/http';
 import { AuthService } from '../auth/auth.service';
 import { newHttpsAddress, newText } from '@crgolden/modules/testing';
 
-@Component({ changeDetection: ChangeDetectionStrategy.OnPush, template: '' })
+@Component({ changeDetection: ChangeDetectionStrategy.OnPush, template: `<ng-content />` })
 class DummyComponent {}
 
 const testRoutes: Routes = [
-  { path: '', component: DummyComponent },
-  { path: AppPaths.userSession, component: DummyComponent },
+  { path: INDEX_PATH, component: DummyComponent },
+  { path: APP_PATHS.userSession, component: DummyComponent },
 ];
 
 describe('AppComponent', () => {

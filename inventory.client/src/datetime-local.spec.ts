@@ -1,34 +1,33 @@
-import { newText, randomIntBetween } from '@crgolden/modules/testing';
+import {
+  newHour,
+  newMinuteOrSecond,
+  newSingleDigit,
+  newText,
+  newTwoDigitDay,
+  newTwoDigitMonth,
+  newYear,
+  randomIntBetween,
+} from '@crgolden/modules/testing';
 import { dateTimeLocalInputToUtcInstant, utcInstantToDateTimeLocalInput } from './datetime-local';
-import { DateMonthIndexes } from './testing/ecmascript-date-constants';
+import { DateMonthIndexes, MILLISECONDS_PER_MINUTE } from './testing/ecmascript-date-constants';
 
-const MS_PER_MINUTE = new Date(0).setUTCMinutes(1);
+const NO_DISPLACEMENT = 0;
 
 function newTwoDigitWallClock(): string {
-  const year = randomIntBetween(2000, 2100);
-  const month = randomIntBetween(10, 13);
-  const day = randomIntBetween(10, 29);
-  const hour = randomIntBetween(10, 24);
-  const minute = randomIntBetween(10, 60);
-  return `${year}-${month}-${day}T${hour}:${minute}`;
+  return `${newYear()}-${newTwoDigitMonth()}-${newTwoDigitDay()}T${newHour()}:${newMinuteOrSecond()}`;
 }
 
 function newSingleDigitWallClock(): string {
-  const year = randomIntBetween(2000, 2100);
-  const month = randomIntBetween(1, 10);
-  const day = randomIntBetween(1, 10);
-  const hour = randomIntBetween(1, 10);
-  const minute = randomIntBetween(1, 10);
-  return `${year}-0${month}-0${day}T0${hour}:0${minute}`;
+  return `${newYear()}-0${newSingleDigit()}-0${newSingleDigit()}T0${newSingleDigit()}:0${newSingleDigit()}`;
 }
 
 function newMinuteAlignedInstant(firstMonth: number, lastMonthExclusive: number): string {
   return new Date(
-    randomIntBetween(2000, 2100),
+    newYear(),
     randomIntBetween(firstMonth, lastMonthExclusive),
-    randomIntBetween(1, 29),
-    randomIntBetween(0, 24),
-    randomIntBetween(0, 60),
+    newTwoDigitDay(),
+    newHour(),
+    newMinuteOrSecond(),
   ).toISOString();
 }
 
@@ -52,10 +51,10 @@ describe('utcInstantToDateTimeLocalInput', () => {
     const instant = newMinuteAlignedInstant(DateMonthIndexes.january, DateMonthIndexes.pastDecember);
     const rendered = renderedOrFail(instant);
 
-    const shiftMinutes = (new Date(`${rendered}Z`).getTime() - new Date(instant).getTime()) / MS_PER_MINUTE;
+    const shiftMinutes = (new Date(`${rendered}Z`).getTime() - new Date(instant).getTime()) / MILLISECONDS_PER_MINUTE;
     const zoneOffsetMinutes = new Date(instant).getTimezoneOffset();
 
-    expect(shiftMinutes + zoneOffsetMinutes).toBe(0);
+    expect(shiftMinutes + zoneOffsetMinutes).toBe(NO_DISPLACEMENT);
   });
 
   it('pads every component to the width datetime-local requires', () => {
@@ -84,7 +83,7 @@ describe('dateTimeLocalInputToUtcInstant', () => {
 
   it('returns null for null and for the empty value an untouched control holds', () => {
     expect(dateTimeLocalInputToUtcInstant(null)).toBeNull();
-    expect(dateTimeLocalInputToUtcInstant('')).toBeNull();
+    expect(dateTimeLocalInputToUtcInstant(document.createElement('input').value)).toBeNull();
   });
 
   it('returns null rather than "Invalid Date" for an unparseable value', () => {

@@ -12,15 +12,6 @@ using Serilog.Extensions.Logging;
 [Trait("Category", "Unit")]
 public sealed class DuendeLicenseNoticeTests
 {
-    private const string LicenseValidatorSourceContext = DuendeLicenseNotice.LicenseValidatorSourceContext;
-    private const string ErrorValidatingV2LicenseKeyEventName = DuendeLicenseEventConstants.ErrorValidatingV2LicenseKeyEventName;
-    private const string LicenseExpiredEventName = DuendeLicenseEventConstants.LicenseExpiredEventName;
-    private const string FeatureNotLicensedEventName = DuendeLicenseEventConstants.FeatureNotLicensedEventName;
-    private const string QuantizedExceedsLimitEventName = DuendeLicenseEventConstants.QuantizedExceedsLimitEventName;
-    private const string QuantizedExceedsGraceEventName = DuendeLicenseEventConstants.QuantizedExceedsGraceEventName;
-    private const string LicenseValidUntilEventName = DuendeLicenseEventConstants.LicenseValidUntilEventName;
-    private const string LicenseValidEventName = DuendeLicenseEventConstants.LicenseValidEventName;
-
     private static readonly int DroppedEventIdentifier = Generated.NewEventIdentifier();
 
     [Fact]
@@ -30,7 +21,7 @@ public sealed class DuendeLicenseNoticeTests
         var eventId = new EventId(DroppedEventIdentifier, DuendeLicenseNotice.NoValidLicenseKeyEventName);
 
         // Act
-        var reachedTheSink = WriteThroughFilter(LicenseValidatorSourceContext, eventId, LogLevel.Error);
+        var reachedTheSink = WriteThroughFilter(DuendeLicenseNotice.LicenseValidatorSourceContext, eventId, LogLevel.Error);
 
         // Assert
         Assert.Empty(reachedTheSink);
@@ -43,7 +34,7 @@ public sealed class DuendeLicenseNoticeTests
         var eventId = new EventId(Generated.NewEventIdentifier(), DuendeLicenseNotice.FeatureUsedNoLicenseEventName);
 
         // Act
-        var reachedTheSink = WriteThroughFilter(LicenseValidatorSourceContext, eventId, LogLevel.Warning);
+        var reachedTheSink = WriteThroughFilter(DuendeLicenseNotice.LicenseValidatorSourceContext, eventId, LogLevel.Warning);
 
         // Assert
         Assert.Empty(reachedTheSink);
@@ -56,7 +47,7 @@ public sealed class DuendeLicenseNoticeTests
         var eventId = new EventId(Generated.NewEventIdentifier(), DuendeLicenseNotice.QuantizedNoLicenseEventName);
 
         // Act
-        var reachedTheSink = WriteThroughFilter(LicenseValidatorSourceContext, eventId, LogLevel.Warning);
+        var reachedTheSink = WriteThroughFilter(DuendeLicenseNotice.LicenseValidatorSourceContext, eventId, LogLevel.Warning);
 
         // Assert
         Assert.Empty(reachedTheSink);
@@ -66,10 +57,10 @@ public sealed class DuendeLicenseNoticeTests
     public void IsNoLicenseConfiguredNotice_KeepsTheMalformedLicenseKeyEventFromTheSameSource()
     {
         // Arrange
-        var eventId = new EventId(Generated.NewEventIdentifier(), ErrorValidatingV2LicenseKeyEventName);
+        var eventId = new EventId(Generated.NewEventIdentifier(), DuendeLicenseEventConstants.ErrorValidatingV2LicenseKeyEventName);
 
         // Act
-        var reachedTheSink = WriteThroughFilter(LicenseValidatorSourceContext, eventId, LogLevel.Critical);
+        var reachedTheSink = WriteThroughFilter(DuendeLicenseNotice.LicenseValidatorSourceContext, eventId, LogLevel.Critical);
 
         // Assert
         Assert.Single(reachedTheSink);
@@ -79,10 +70,10 @@ public sealed class DuendeLicenseNoticeTests
     public void IsNoLicenseConfiguredNotice_KeepsTheExpiredLicenseEventFromTheSameSource()
     {
         // Arrange
-        var eventId = new EventId(Generated.NewEventIdentifier(), LicenseExpiredEventName);
+        var eventId = new EventId(Generated.NewEventIdentifier(), DuendeLicenseEventConstants.LicenseExpiredEventName);
 
         // Act
-        var reachedTheSink = WriteThroughFilter(LicenseValidatorSourceContext, eventId, LogLevel.Error);
+        var reachedTheSink = WriteThroughFilter(DuendeLicenseNotice.LicenseValidatorSourceContext, eventId, LogLevel.Error);
 
         // Assert
         Assert.Single(reachedTheSink);
@@ -92,10 +83,10 @@ public sealed class DuendeLicenseNoticeTests
     public void IsNoLicenseConfiguredNotice_KeepsAFeatureMissingFromAConfiguredLicense()
     {
         // Arrange
-        var eventId = new EventId(Generated.NewEventIdentifier(), FeatureNotLicensedEventName);
+        var eventId = new EventId(Generated.NewEventIdentifier(), DuendeLicenseEventConstants.FeatureNotLicensedEventName);
 
         // Act
-        var reachedTheSink = WriteThroughFilter(LicenseValidatorSourceContext, eventId, LogLevel.Warning);
+        var reachedTheSink = WriteThroughFilter(DuendeLicenseNotice.LicenseValidatorSourceContext, eventId, LogLevel.Warning);
 
         // Assert
         Assert.Single(reachedTheSink);
@@ -105,10 +96,10 @@ public sealed class DuendeLicenseNoticeTests
     public void IsNoLicenseConfiguredNotice_KeepsAnEntitlementBeyondItsLicensedLimit()
     {
         // Arrange
-        var eventId = new EventId(Generated.NewEventIdentifier(), QuantizedExceedsLimitEventName);
+        var eventId = new EventId(Generated.NewEventIdentifier(), DuendeLicenseEventConstants.QuantizedExceedsLimitEventName);
 
         // Act
-        var reachedTheSink = WriteThroughFilter(LicenseValidatorSourceContext, eventId, LogLevel.Warning);
+        var reachedTheSink = WriteThroughFilter(DuendeLicenseNotice.LicenseValidatorSourceContext, eventId, LogLevel.Warning);
 
         // Assert
         Assert.Single(reachedTheSink);
@@ -118,10 +109,10 @@ public sealed class DuendeLicenseNoticeTests
     public void IsNoLicenseConfiguredNotice_KeepsAnEntitlementBeyondItsLicensedGrace()
     {
         // Arrange
-        var eventId = new EventId(Generated.NewEventIdentifier(), QuantizedExceedsGraceEventName);
+        var eventId = new EventId(Generated.NewEventIdentifier(), DuendeLicenseEventConstants.QuantizedExceedsGraceEventName);
 
         // Act
-        var reachedTheSink = WriteThroughFilter(LicenseValidatorSourceContext, eventId, LogLevel.Error);
+        var reachedTheSink = WriteThroughFilter(DuendeLicenseNotice.LicenseValidatorSourceContext, eventId, LogLevel.Error);
 
         // Assert
         Assert.Single(reachedTheSink);
@@ -131,10 +122,10 @@ public sealed class DuendeLicenseNoticeTests
     public void IsNoLicenseConfiguredNotice_KeepsTheLicenseValidUntilNotice()
     {
         // Arrange
-        var eventId = new EventId(Generated.NewEventIdentifier(), LicenseValidUntilEventName);
+        var eventId = new EventId(Generated.NewEventIdentifier(), DuendeLicenseEventConstants.LicenseValidUntilEventName);
 
         // Act
-        var reachedTheSink = WriteThroughFilter(LicenseValidatorSourceContext, eventId, LogLevel.Information);
+        var reachedTheSink = WriteThroughFilter(DuendeLicenseNotice.LicenseValidatorSourceContext, eventId, LogLevel.Information);
 
         // Assert
         Assert.Single(reachedTheSink);
@@ -144,10 +135,10 @@ public sealed class DuendeLicenseNoticeTests
     public void IsNoLicenseConfiguredNotice_KeepsTheValidLicenseNotice()
     {
         // Arrange
-        var eventId = new EventId(Generated.NewEventIdentifier(), LicenseValidEventName);
+        var eventId = new EventId(Generated.NewEventIdentifier(), DuendeLicenseEventConstants.LicenseValidEventName);
 
         // Act
-        var reachedTheSink = WriteThroughFilter(LicenseValidatorSourceContext, eventId, LogLevel.Information);
+        var reachedTheSink = WriteThroughFilter(DuendeLicenseNotice.LicenseValidatorSourceContext, eventId, LogLevel.Information);
 
         // Assert
         Assert.Single(reachedTheSink);
@@ -174,7 +165,7 @@ public sealed class DuendeLicenseNoticeTests
         var eventId = new EventId(DroppedEventIdentifier, $"Event{Guid.NewGuid():N}");
 
         // Act
-        var reachedTheSink = WriteThroughFilter(LicenseValidatorSourceContext, eventId, LogLevel.Error);
+        var reachedTheSink = WriteThroughFilter(DuendeLicenseNotice.LicenseValidatorSourceContext, eventId, LogLevel.Error);
 
         // Assert
         Assert.Single(reachedTheSink);

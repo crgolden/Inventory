@@ -1,3 +1,4 @@
+import { ROOT_SCOPE } from '../injection-scope';
 import { inject, Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, map } from 'rxjs';
@@ -46,7 +47,7 @@ function fromApi(raw: ApiCatalogProduct): CatalogProduct {
   };
 }
 
-@Injectable({ providedIn: 'root' })
+@Injectable({ providedIn: ROOT_SCOPE })
 export class CatalogService {
 
   private readonly http = inject(HttpClient);

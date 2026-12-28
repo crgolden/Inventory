@@ -35,8 +35,8 @@ describe('MarkdownPipe', () => {
     expect(pipe.transform(undefined)).toBeNull();
   });
 
-  it('returns null for a blank value', () => {
-    expect(pipe.transform('')).toBeNull();
+  it('returns null for the value of an untouched control', () => {
+    expect(pipe.transform(document.createElement('textarea').value)).toBeNull();
   });
 
   it('wraps plain text in a paragraph', () => {

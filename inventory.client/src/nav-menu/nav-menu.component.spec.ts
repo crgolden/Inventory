@@ -4,7 +4,7 @@ import { AuthService } from '../auth/auth.service';
 import { By } from '@angular/platform-browser';
 import { provideRouter, Routes } from '@angular/router';
 import { Component, ChangeDetectionStrategy } from '@angular/core';
-import { AppPaths } from '../app/app-paths';
+import { APP_PATHS, INDEX_PATH } from '../app/app-paths';
 import { newPathSegment } from '@crgolden/modules/testing';
 
 const LOGOUT_URL = `/${newPathSegment()}`;
@@ -57,12 +57,12 @@ describe('NavMenuComponent', () => {
 });
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: '',
+  template: `<ng-content />`,
 })
 class DummyComponent {}
 const testRoutes: Routes = [
-  { path: '', component: DummyComponent },
-  { path: AppPaths.products, component: DummyComponent },
+  { path: INDEX_PATH, component: DummyComponent },
+  { path: APP_PATHS.products, component: DummyComponent },
 ];
 
 class AuthServiceStub {

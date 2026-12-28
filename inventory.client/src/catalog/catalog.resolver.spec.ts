@@ -12,14 +12,14 @@ import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { catalogResolver } from './catalog.resolver';
 import { CatalogService } from './catalog.service';
 import { CatalogProduct } from './catalog-product.model';
-import { AppPaths, CATALOG_NOT_FOUND_URL, CATALOG_URL, ROUTE_ID_PARAMETER } from '../app/app-paths';
+import { APP_PATHS, CATALOG_NOT_FOUND_URL, CATALOG_URL, ROUTE_ID_PARAMETER } from '../app/app-paths';
 
-@Component({ changeDetection: ChangeDetectionStrategy.OnPush, template: '' })
+@Component({ changeDetection: ChangeDetectionStrategy.OnPush, template: `<ng-content />` })
 class DummyComponent {}
 
 const testRoutes = [
-  { path: AppPaths.catalog, component: DummyComponent },
-  { path: `${AppPaths.catalog}/${AppPaths.notFound}`, component: DummyComponent },
+  { path: APP_PATHS.catalog, component: DummyComponent },
+  { path: `${APP_PATHS.catalog}/${APP_PATHS.notFound}`, component: DummyComponent },
 ];
 
 const mockProduct: CatalogProduct = {

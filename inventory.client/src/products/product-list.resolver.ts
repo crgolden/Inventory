@@ -9,5 +9,5 @@ export const productListResolver: ResolveFn<InventoryItemView[] | null> = (
   route: ActivatedRouteSnapshot,
 ): Observable<InventoryItemView[] | null> =>
   inject(ProductService)
-    .getAll(productSearchFrom(route.queryParams) || undefined)
+    .getAll(productSearchFrom(route.queryParams) ?? undefined)
     .pipe(catchError(() => of(null)));

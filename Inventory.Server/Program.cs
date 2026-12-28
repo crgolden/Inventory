@@ -8,6 +8,7 @@ using Elastic.Ingest.Elasticsearch;
 using Elastic.Ingest.Elasticsearch.DataStreams;
 using Elastic.Serilog.Sinks;
 using Elastic.Transport;
+using Inventory;
 using Inventory.Authentication;
 using Inventory.Extensions;
 using Inventory.Logging;
@@ -35,22 +36,22 @@ try
         throw new InvalidOperationException($"'{nameof(OpenIdConnectOptions)}:{nameof(OpenIdConnectOptions.ResponseType)}' must be '{OpenIdConnectResponseType.Code}'; '{openIdConnectOptions.ResponseType}' silently disables PKCE.");
     }
 
-    Uri oidcAuthority = builder.Configuration.GetRequired<Uri>("OidcAuthority"),
-        manualsApiAddress = builder.Configuration.GetRequired<Uri>("ManualsApiAddress"),
-        productsApiAddress = builder.Configuration.GetRequired<Uri>("ProductsApiAddress");
-    string inventoryClientId = builder.Configuration.GetRequired<string>("InventoryClientId"),
-        inventoryClientSecret = builder.Configuration.GetRequired<string>("InventoryClientSecret");
+    Uri oidcAuthority = builder.Configuration.GetRequired<Uri>(SettingKeys.OidcAuthority),
+        manualsApiAddress = builder.Configuration.GetRequired<Uri>(SettingKeys.ManualsApiAddress),
+        productsApiAddress = builder.Configuration.GetRequired<Uri>(SettingKeys.ProductsApiAddress);
+    string inventoryClientId = builder.Configuration.GetRequired<string>(SettingKeys.InventoryClientId),
+        inventoryClientSecret = builder.Configuration.GetRequired<string>(SettingKeys.InventoryClientSecret);
     if (builder.Environment.IsProduction())
     {
         var defaultAzureCredentialOptionsSection = builder.Configuration.GetRequiredSection(nameof(DefaultAzureCredentialOptions));
         var defaultAzureCredentialOptions = defaultAzureCredentialOptionsSection.Get<DefaultAzureCredentialOptions>() ?? throw new InvalidOperationException($"Invalid '{nameof(DefaultAzureCredentialOptions)}' section.");
         var tokenCredential = new DefaultAzureCredential(defaultAzureCredentialOptions);
-        Uri blobUri = builder.Configuration.GetRequired<Uri>("BlobUri"),
-            dataProtectionKeyIdentifier = builder.Configuration.GetRequired<Uri>("DataProtectionKeyIdentifier"),
-            elasticsearchNode = builder.Configuration.GetRequired<Uri>("ElasticsearchNode");
-        var applicationName = builder.Configuration.GetRequired<string>("WEBSITE_SITE_NAME");
-        var elasticsearchUsername = builder.Configuration.GetRequired<string>("ElasticsearchUsername");
-        var elasticsearchPassword = builder.Configuration.GetRequired<string>("ElasticsearchPassword");
+        Uri blobUri = builder.Configuration.GetRequired<Uri>(SettingKeys.BlobUri),
+            dataProtectionKeyIdentifier = builder.Configuration.GetRequired<Uri>(SettingKeys.DataProtectionKeyIdentifier),
+            elasticsearchNode = builder.Configuration.GetRequired<Uri>(SettingKeys.ElasticsearchNode);
+        var applicationName = builder.Configuration.GetRequired<string>(SettingKeys.WebsiteSiteName);
+        var elasticsearchUsername = builder.Configuration.GetRequired<string>(SettingKeys.ElasticsearchUsername);
+        var elasticsearchPassword = builder.Configuration.GetRequired<string>(SettingKeys.ElasticsearchPassword);
         builder.Services.Configure<AspNetCoreTraceInstrumentationOptions>(options =>
             options.Filter = TracedRequests.ShouldTrace);
         builder.Logging.AddOpenTelemetry(openTelemetryLoggerOptions =>
@@ -68,7 +69,7 @@ try
                     [elasticsearchNode],
                     elasticsearchSinkOptions =>
                     {
-                        elasticsearchSinkOptions.DataStream = new DataStreamName("logs", "app", nameof(Inventory));
+                        elasticsearchSinkOptions.DataStream = new DataStreamName(HostingConstants.LogDataStreamType, HostingConstants.LogDataStreamDataset, nameof(Inventory));
                         elasticsearchSinkOptions.BootstrapMethod = BootstrapMethod.Failure;
                         elasticsearchSinkOptions.TextFormatting.MapCustom = (ecsDocument, _) =>
                         {
@@ -84,20 +85,20 @@ try
                     }))
             .AddOpenTelemetry()
             .ConfigureResource(resourceBuilder => resourceBuilder
-                .AddService(applicationName, null, typeof(Program).Assembly.GetName().Version?.ToString() ?? "0.0.0")
+                .AddService(applicationName, null, typeof(Program).Assembly.GetName().Version?.ToString() ?? HostingConstants.UnversionedAssembly)
                 .AddAttributes(new Dictionary<string, object>
                 {
-                    ["deployment.environment"] = builder.Environment.EnvironmentName.ToLowerInvariant()
+                    [HostingConstants.DeploymentEnvironmentAttribute] = builder.Environment.EnvironmentName.ToLowerInvariant()
                 }))
             .WithMetrics(meterProviderBuilder => meterProviderBuilder
-                .AddMeter("Microsoft.AspNetCore.Hosting")
+                .AddMeter(HostingConstants.HostingMeterName)
                 .AddRuntimeInstrumentation()
-                .AddOtlpExporter(o => o.Endpoint = new Uri(builder.Configuration.GetRequired<string>("AlloyEndpoint"))))
+                .AddOtlpExporter(o => o.Endpoint = new Uri(builder.Configuration.GetRequired<string>(SettingKeys.AlloyEndpoint))))
             .WithTracing(tracerProviderBuilder => tracerProviderBuilder
                 .SetSampler(new AlwaysOnSampler())
                 .AddAspNetCoreInstrumentation()
                 .AddHttpClientInstrumentation()
-                .AddOtlpExporter(o => o.Endpoint = new Uri(builder.Configuration.GetRequired<string>("AlloyEndpoint"))))
+                .AddOtlpExporter(o => o.Endpoint = new Uri(builder.Configuration.GetRequired<string>(SettingKeys.AlloyEndpoint))))
             .Services
             .AddDataProtection()
             .SetApplicationName(applicationName)
@@ -206,8 +207,8 @@ try
             return next(ctx);
         }
 
-        using (Serilog.Context.LogContext.PushProperty("UserId", ctx.User.FindFirstValue("sub")))
-        using (Serilog.Context.LogContext.PushProperty("UserEmail", ctx.User.FindFirstValue("email")))
+        using (Serilog.Context.LogContext.PushProperty(HostingConstants.UserIdLogProperty, ctx.User.FindFirstValue(HostingConstants.SubjectClaim)))
+        using (Serilog.Context.LogContext.PushProperty(HostingConstants.UserEmailLogProperty, ctx.User.FindFirstValue(HostingConstants.EmailClaim)))
         {
             return next(ctx);
         }
@@ -216,17 +217,17 @@ try
     webApplication
         .UseAuthentication()
         .UseBff();
-    webApplication.MapRemoteBffApiEndpoint("/manuals/api", manualsApiAddress).WithAccessToken();
-    webApplication.MapRemoteBffApiEndpoint("/products/api", productsApiAddress).WithAccessToken();
-    webApplication.MapRemoteBffApiEndpoint("/catalog/api", productsApiAddress);
+    webApplication.MapRemoteBffApiEndpoint(HostingConstants.ManualsApiPath, manualsApiAddress).WithAccessToken();
+    webApplication.MapRemoteBffApiEndpoint(HostingConstants.ProductsApiPath, productsApiAddress).WithAccessToken();
+    webApplication.MapRemoteBffApiEndpoint(HostingConstants.CatalogApiPath, productsApiAddress);
     webApplication.UseDefaultFiles();
     webApplication.MapStaticAssets();
-    webApplication.MapFallbackToFile("/index.html");
+    webApplication.MapFallbackToFile(HostingConstants.FallbackPage);
     await webApplication.RunAsync();
 }
 catch (Exception ex) when (ex is not HostAbortedException)
 {
-    Log.Fatal(ex, "Application terminated unexpectedly");
+    Log.Fatal(ex, HostingConstants.TerminatedUnexpectedly);
 }
 finally
 {

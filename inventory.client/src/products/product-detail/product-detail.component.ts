@@ -9,12 +9,15 @@ import {
   PageContainerDirective,
 } from '@crgolden/modules/primitives';
 import { InventoryItemView } from '../inventory-item.model';
-import { AppPaths } from '../../app/app-paths';
+import { APP_PATHS } from '../../app/app-paths';
+import { PAGE_TITLES, pageTitle } from '../../page-title';
 
-export const ProductDetailActionLabels = {
+export const PRODUCT_DETAIL_ACTION_LABELS = {
   edit: 'Edit',
   findManual: 'Find Manual',
 } as const;
+
+const TEMPLATE_URL = './product-detail.component.html';
 
 @Component({
   selector: 'app-product-detail',
@@ -26,7 +29,7 @@ export const ProductDetailActionLabels = {
     ButtonSecondaryDirective,
     ButtonGhostSmallDirective,
   ],
-  templateUrl: './product-detail.component.html',
+  templateUrl: TEMPLATE_URL,
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class ProductDetailComponent implements OnInit {
@@ -35,12 +38,12 @@ export class ProductDetailComponent implements OnInit {
   private readonly route = inject(ActivatedRoute);
 
   readonly product = signal<InventoryItemView | null>(null);
-  protected readonly editSegment = AppPaths.edit;
-  protected readonly actionLabels = ProductDetailActionLabels;
+  protected readonly editSegment = APP_PATHS.edit;
+  protected readonly actionLabels = PRODUCT_DETAIL_ACTION_LABELS;
 
   ngOnInit(): void {
     const product = this.route.snapshot.data['product'] as InventoryItemView;
-    this.titleService.setTitle(`Inventory | ${product.name ?? 'Product'}`);
+    this.titleService.setTitle(pageTitle(product.name ?? PAGE_TITLES.product));
     this.product.set(product);
   }
 }

@@ -10,10 +10,12 @@ import { lucideSearch, lucideX } from '@ng-icons/lucide';
 import { ManualChatComponent } from './manual-chat.component';
 import { ProductContext } from './chat.model';
 
+const TEMPLATE_URL = './manual-chat-panel.component.html';
+
 @Component({
   selector: 'app-manual-chat-panel',
   imports: [ManualChatComponent, NgIcon],
-  templateUrl: './manual-chat-panel.component.html',
+  templateUrl: TEMPLATE_URL,
   changeDetection: ChangeDetectionStrategy.OnPush,
   viewProviders: [provideIcons({ lucideSearch, lucideX })],
 })

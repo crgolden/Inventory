@@ -8,11 +8,14 @@ import {
   PageContainerDirective,
 } from '@crgolden/modules/primitives';
 import { CatalogProduct } from '../catalog-product.model';
+import { PAGE_TITLES, pageTitle } from '../../page-title';
+
+const TEMPLATE_URL = './catalog-detail.component.html';
 
 @Component({
   selector: 'app-catalog-detail',
   imports: [RouterLink, ButtonGhostSmallDirective, ButtonPrimaryDirective, CardDirective, PageContainerDirective],
-  templateUrl: './catalog-detail.component.html',
+  templateUrl: TEMPLATE_URL,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CatalogDetailComponent implements OnInit {
@@ -24,7 +27,7 @@ export class CatalogDetailComponent implements OnInit {
 
   ngOnInit(): void {
     const product = this.route.snapshot.data['product'] as CatalogProduct;
-    this.titleService.setTitle(`Inventory | ${product.name ?? 'Product'}`);
+    this.titleService.setTitle(pageTitle(product.name ?? PAGE_TITLES.product));
     this.product.set(product);
   }
 }

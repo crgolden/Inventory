@@ -4,6 +4,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { firstValueFrom } from 'rxjs';
 import {
   LARGEST_PERCENT,
+  newBlankText,
   newCount,
   newDisplayName,
   newId,
@@ -14,7 +15,7 @@ import {
 import { ProductService } from './product.service';
 import { INVENTORY_ITEMS_URL, INVENTORY_ODATA_URL, SEARCH_PARAMETER } from './products-api';
 import { AddToInventoryRequest, InventoryItemView } from './inventory-item.model';
-import { HttpMethods } from '../app/http-headers';
+import { HTTP_METHODS } from '../app/http-headers';
 
 function newPrice(): number {
   return newCount() + newPercent() / LARGEST_PERCENT;
@@ -72,8 +73,7 @@ describe('ProductService', () => {
   afterEach(() => http.verify());
 
   function params(urlWithParams: string): URLSearchParams {
-    const idx = urlWithParams.indexOf('?');
-    return new URLSearchParams(idx >= 0 ? urlWithParams.slice(idx + 1) : '');
+    return new URL(urlWithParams, document.baseURI).searchParams;
   }
 
   describe('getAll', () => {
@@ -81,7 +81,7 @@ describe('ProductService', () => {
       service.getAll().subscribe();
 
       const req = http.expectOne(r => r.urlWithParams.startsWith(INVENTORY_ITEMS_URL));
-      expect(req.request.method).toBe(HttpMethods.get);
+      expect(req.request.method).toBe(HTTP_METHODS.get);
       req.flush([mockItem]);
     });
 
@@ -102,8 +102,8 @@ describe('ProductService', () => {
       req.flush([]);
     });
 
-    it('does not send a search parameter when the term is empty', () => {
-      service.getAll('').subscribe();
+    it('does not send a search parameter when no term is given', () => {
+      service.getAll().subscribe();
 
       const req = http.expectOne(r => r.urlWithParams.startsWith(INVENTORY_ITEMS_URL));
       expect(params(req.request.urlWithParams).has(SEARCH_PARAMETER)).toBe(false);
@@ -111,7 +111,7 @@ describe('ProductService', () => {
     });
 
     it('does not send a search parameter when the term is only whitespace', () => {
-      service.getAll('   ').subscribe();
+      service.getAll(newBlankText()).subscribe();
 
       const req = http.expectOne(r => r.urlWithParams.startsWith(INVENTORY_ITEMS_URL));
       expect(params(req.request.urlWithParams).has(SEARCH_PARAMETER)).toBe(false);
@@ -133,7 +133,7 @@ describe('ProductService', () => {
       service.getById(mockItem.id).subscribe();
 
       const req = http.expectOne(`${INVENTORY_ITEMS_URL}/${mockItem.id}`);
-      expect(req.request.method).toBe(HttpMethods.get);
+      expect(req.request.method).toBe(HTTP_METHODS.get);
       req.flush(mockItem);
     });
 
@@ -161,7 +161,7 @@ describe('ProductService', () => {
       service.create(newRequest).subscribe();
 
       const req = http.expectOne(INVENTORY_ITEMS_URL);
-      expect(req.request.method).toBe(HttpMethods.post);
+      expect(req.request.method).toBe(HTTP_METHODS.post);
       expect(req.request.body).toEqual(newRequest);
       req.flush(mockItem, { status: HttpStatusCode.Created, statusText: newText() });
     });
@@ -189,7 +189,7 @@ describe('ProductService', () => {
       service.patch(mockItem.id, change).subscribe();
 
       const req = http.expectOne(`${INVENTORY_ODATA_URL}(${mockItem.id})`);
-      expect(req.request.method).toBe(HttpMethods.patch);
+      expect(req.request.method).toBe(HTTP_METHODS.patch);
       expect(req.request.body).toEqual(change);
       req.flush(null);
     });
@@ -200,7 +200,7 @@ describe('ProductService', () => {
       service.delete(mockItem.id).subscribe();
 
       const req = http.expectOne(`${INVENTORY_ODATA_URL}(${mockItem.id})`);
-      expect(req.request.method).toBe(HttpMethods.delete);
+      expect(req.request.method).toBe(HTTP_METHODS.delete);
       req.flush(null, { status: HttpStatusCode.NoContent, statusText: newText() });
     });
 

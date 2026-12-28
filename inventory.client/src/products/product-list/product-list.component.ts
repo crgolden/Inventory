@@ -16,13 +16,17 @@ import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucidePackage, lucideSearch } from '@ng-icons/lucide';
 import { distinctUntilChanged, filter, map, Subject, switchMap, takeUntil, timer } from 'rxjs';
 import { ProductService } from '../product.service';
+import { KEEP_QUERY_PARAMETERS, SEARCH_DEBOUNCE_MILLISECONDS } from '../../list-navigation';
 import { InventoryItemView } from '../inventory-item.model';
 import { PRODUCT_SEARCH_PARAM, productSearchFrom } from '../product-query';
-import { AppPaths } from '../../app/app-paths';
+import { APP_PATHS } from '../../app/app-paths';
 import { viewProductId } from '../../view-product-ids';
 import { confirmDeleteProductId, deleteProductId, editProductId, productNameId, productRowId } from '../../product-row-ids';
+import { PAGE_TITLES, pageTitle } from '../../page-title';
 
 export const PRODUCT_LIST_LOAD_ERROR = 'Could not load your products. Please try again.';
+
+const TEMPLATE_URL = './product-list.component.html';
 
 @Component({
   selector: 'app-product-list',
@@ -37,7 +41,7 @@ export const PRODUCT_LIST_LOAD_ERROR = 'Could not load your products. Please try
     ButtonGhostDangerSmallDirective,
     ButtonDangerDirective,
   ],
-  templateUrl: './product-list.component.html',
+  templateUrl: TEMPLATE_URL,
   changeDetection: ChangeDetectionStrategy.OnPush,
   viewProviders: [provideIcons({ lucidePackage, lucideSearch })],
 })
@@ -51,9 +55,9 @@ export class ProductListComponent implements OnInit {
 
   readonly products = signal<InventoryItemView[]>([]);
   readonly confirmingDeleteId = signal<string | null>(null);
-  readonly searchTerm = signal('');
+  readonly searchTerm = signal<string | null>(null);
   readonly error = signal<string | null>(null);
-  protected readonly editSegment = AppPaths.edit;
+  protected readonly editSegment = APP_PATHS.edit;
   protected readonly viewProductId = viewProductId;
   protected readonly productRowId = productRowId;
   protected readonly productNameId = productNameId;
@@ -64,11 +68,11 @@ export class ProductListComponent implements OnInit {
   private readonly search$ = new Subject<string>();
 
   ngOnInit(): void {
-    this.titleService.setTitle('Inventory | My Products');
+    this.titleService.setTitle(pageTitle(PAGE_TITLES.myProducts));
 
     const navigationStarts$ = this.router.events.pipe(filter(event => event instanceof NavigationStart));
     this.search$.pipe(
-      switchMap(term => timer(300).pipe(takeUntil(navigationStarts$), map(() => term))),
+      switchMap(term => timer(SEARCH_DEBOUNCE_MILLISECONDS).pipe(takeUntil(navigationStarts$), map(() => term))),
       distinctUntilChanged(),
       takeUntilDestroyed(this.destroyRef)
     ).subscribe(term => {
@@ -98,7 +102,7 @@ export class ProductListComponent implements OnInit {
     void this.router.navigate([], {
       relativeTo: this.route,
       queryParams,
-      queryParamsHandling: 'merge',
+      queryParamsHandling: KEEP_QUERY_PARAMETERS,
       replaceUrl: true,
     });
   }

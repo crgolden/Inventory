@@ -5,7 +5,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { provideHttpClient, withXhr } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
 import { newDisplayName, newPathSegment, newText } from '@crgolden/modules/testing';
-import { HttpMethods } from '../app/http-headers';
+import { HTTP_METHODS } from '../app/http-headers';
 import { DuendeBffClaimTypes } from '../testing/duende-bff-constants';
 
 describe('AuthService', () => {
@@ -40,7 +40,7 @@ describe('AuthService', () => {
 
     const result = firstValueFrom(service.initialize());
     const req = httpTestingController.expectOne(BFF_USER_PATH);
-    expect(req.request.method).toBe(HttpMethods.get);
+    expect(req.request.method).toBe(HTTP_METHODS.get);
     req.flush(mockSession);
     await result;
 

@@ -9,20 +9,20 @@ import {
   newText,
   newUtcInstant,
 } from '@crgolden/modules/testing';
-import { ProductDetailActionLabels, ProductDetailComponent } from './product-detail.component';
+import { PRODUCT_DETAIL_ACTION_LABELS, ProductDetailComponent } from './product-detail.component';
 import { By } from '@angular/platform-browser';
 import { provideRouter, Routes, ActivatedRoute } from '@angular/router';
 import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { InventoryItemView } from '../inventory-item.model';
-import { AppPaths, PRODUCTS_URL } from '../../app/app-paths';
+import { APP_PATHS, PRODUCTS_URL } from '../../app/app-paths';
 
-@Component({ changeDetection: ChangeDetectionStrategy.OnPush, template: '' })
+@Component({ changeDetection: ChangeDetectionStrategy.OnPush, template: `<ng-content />` })
 class DummyComponent {}
 
 const testRoutes: Routes = [
-  { path: AppPaths.products, component: DummyComponent },
-  { path: `${AppPaths.products}/${AppPaths.notFound}`, component: DummyComponent },
-  { path: `${AppPaths.products}/:${newText()}/${AppPaths.edit}`, component: DummyComponent },
+  { path: APP_PATHS.products, component: DummyComponent },
+  { path: `${APP_PATHS.products}/${APP_PATHS.notFound}`, component: DummyComponent },
+  { path: `${APP_PATHS.products}/:${newText()}/${APP_PATHS.edit}`, component: DummyComponent },
 ];
 
 function newPrice(): number {
@@ -85,8 +85,8 @@ describe('ProductDetailComponent', () => {
   it('without manualUrl, shows a "Find Manual" link that routes to the edit form', () => {
     const editLink = fixture.debugElement.query(By.css('#edit-product-link'));
 
-    expect(editLink.nativeElement.textContent.trim()).toBe(ProductDetailActionLabels.findManual);
-    expect(editLink.nativeElement.getAttribute('href')).toBe(`${PRODUCTS_URL}/${mockProduct.id}/${AppPaths.edit}`);
+    expect(editLink.nativeElement.textContent.trim()).toBe(PRODUCT_DETAIL_ACTION_LABELS.findManual);
+    expect(editLink.nativeElement.getAttribute('href')).toBe(`${PRODUCTS_URL}/${mockProduct.id}/${APP_PATHS.edit}`);
   });
 });
 
@@ -126,6 +126,6 @@ describe('ProductDetailComponent — with manualUrl', () => {
 
   it('shows a plain "Edit" action instead of "Find Manual"', () => {
     const editLink = fixture.debugElement.query(By.css('#edit-product-link'));
-    expect(editLink.nativeElement.textContent.trim()).toBe(ProductDetailActionLabels.edit);
+    expect(editLink.nativeElement.textContent.trim()).toBe(PRODUCT_DETAIL_ACTION_LABELS.edit);
   });
 });

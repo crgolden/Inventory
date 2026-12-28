@@ -8,20 +8,18 @@ import { catalogRowId } from '../../src/catalog-row-ids';
 import { VIEW_PRODUCT_ID_PREFIX, viewProductId } from '../../src/view-product-ids';
 import { Given, Then, When } from './fixtures';
 
-const SHORT_VIEWPORT = e2eSettings.shortViewport;
-const SCROLL_DISTANCE_PX = e2eSettings.scrollDistancePx;
+const TOP_OF_PAGE = 0;
 const WITHIN_FIVE_PIXELS = -1;
-const ROUTER_OWNED_SCROLL_RESTORATION = ScrollRestorations.manual;
 
 async function scrollTheReaderDownTheCatalog(page: Page): Promise<number> {
   const readerPosition = await page.evaluate(({ distance, behavior }) => {
     window.scrollBy({ top: distance, behavior });
     return Math.round(window.scrollY);
-  }, { distance: SCROLL_DISTANCE_PX, behavior: ScrollBehaviors.instant });
+  }, { distance: e2eSettings.scrollDistancePx, behavior: ScrollBehaviors.instant });
   expect(
     readerPosition,
     'the catalog did not overflow the shortened viewport, so a restored position is indistinguishable from a reset one',
-  ).toBeGreaterThan(0);
+  ).toBeGreaterThan(TOP_OF_PAGE);
   return readerPosition;
 }
 
@@ -48,7 +46,7 @@ Given('a catalog product that does not exist', ({ ctx }) => {
 });
 
 Given('I have scrolled down the catalog', async ({ page, ctx }) => {
-  await page.setViewportSize(SHORT_VIEWPORT);
+  await page.setViewportSize(e2eSettings.shortViewport);
   await page.goto(CATALOG_URL);
   await expect(page.locator(`#${catalogRowId(0)}`)).toBeVisible();
   ctx.readerPosition = await scrollTheReaderDownTheCatalog(page);
@@ -92,7 +90,7 @@ Then('I am where I was in the catalog', async ({ page, ctx }) => {
   expect(
     await page.evaluate(() => window.history.scrollRestoration),
     'after Back the router, not the browser, must own restoration',
-  ).toBe(ROUTER_OWNED_SCROLL_RESTORATION);
+  ).toBe(ScrollRestorations.manual);
   await expect
     .poll(() => page.evaluate(() => Math.round(window.scrollY)), {
       message: `Back did not land within five pixels of the reader's ${readerPosition}px`,

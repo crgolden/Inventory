@@ -9,10 +9,12 @@ import {
 } from './manual-chat.component';
 import { ChatService } from './chat.service';
 import { CHATS_URL } from './chat-api';
-import { ChatRoles } from './chat.model';
+import { CHAT_ROLES } from './chat.model';
 import { of, Subject, throwError } from 'rxjs';
 import { newCount, newHttpsAddress, newId, newText } from '@crgolden/modules/testing';
-import { HttpMethods } from '../../app/http-headers';
+import { HTTP_METHODS } from '../../app/http-headers';
+
+const NEWEST_MESSAGE = -1;
 
 describe('ManualChatComponent', () => {
   let fixture: ComponentFixture<ManualChatComponent>;
@@ -73,7 +75,7 @@ describe('ManualChatComponent', () => {
     component.send();
 
     const createReq = httpMock.expectOne(CHATS_URL);
-    expect(createReq.request.method).toBe(HttpMethods.post);
+    expect(createReq.request.method).toBe(HTTP_METHODS.post);
     createReq.flush({ chatId, title: null, createdAt: newCount() });
 
     expect(streamSpy).toHaveBeenCalledWith(chatId, question);
@@ -104,7 +106,7 @@ describe('ManualChatComponent', () => {
     component.input.set(newText());
     component.send();
 
-    expect(component.messages().at(-1)).toMatchObject({ role: ChatRoles.assistant, content: deltas.join('') });
+    expect(component.messages().at(NEWEST_MESSAGE)).toMatchObject({ role: CHAT_ROLES.assistant, content: deltas.join('') });
   });
 
   it('a failed stream stops the spinner and tells the user, rather than going quiet', () => {
@@ -148,11 +150,11 @@ describe('ManualChatComponent', () => {
     component.send();
     stream$.next(firstDelta);
 
-    const before = component.messages().at(-1)?.content;
+    const before = component.messages().at(NEWEST_MESSAGE)?.content;
     fixture.destroy();
     stream$.next(` ${newText()}`);
 
     expect(before).toBe(firstDelta);
-    expect(component.messages().at(-1)?.content).toBe(firstDelta);
+    expect(component.messages().at(NEWEST_MESSAGE)?.content).toBe(firstDelta);
   });
 });

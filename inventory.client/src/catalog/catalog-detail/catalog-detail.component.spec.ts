@@ -14,12 +14,12 @@ import { By } from '@angular/platform-browser';
 import { provideRouter, Routes, ActivatedRoute } from '@angular/router';
 import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { CatalogProduct } from '../catalog-product.model';
-import { AppPaths, CATALOG_URL } from '../../app/app-paths';
+import { APP_PATHS, CATALOG_URL } from '../../app/app-paths';
 
-@Component({ changeDetection: ChangeDetectionStrategy.OnPush, template: '' })
+@Component({ changeDetection: ChangeDetectionStrategy.OnPush, template: `<ng-content />` })
 class DummyComponent {}
 
-const testRoutes: Routes = [{ path: AppPaths.catalog, component: DummyComponent }];
+const testRoutes: Routes = [{ path: APP_PATHS.catalog, component: DummyComponent }];
 
 const mockProduct: CatalogProduct = {
   id: newId(),

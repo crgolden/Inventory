@@ -8,7 +8,7 @@ export const JSON_CONTENT_TYPE = 'application/json';
 
 export const MERGE_PATCH_CONTENT_TYPE = 'application/merge-patch+json';
 
-export const SseFraming = {
+export const SSE_FRAMING = {
   dataPrefix: 'data: ',
   done: '[DONE]',
 } as const;

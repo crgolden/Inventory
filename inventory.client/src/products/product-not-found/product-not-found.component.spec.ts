@@ -3,12 +3,12 @@ import { By } from '@angular/platform-browser';
 import { provideRouter, Routes } from '@angular/router';
 import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { ProductNotFoundComponent } from './product-not-found.component';
-import { AppPaths, PRODUCTS_URL } from '../../app/app-paths';
+import { APP_PATHS, PRODUCTS_URL } from '../../app/app-paths';
 
-@Component({ changeDetection: ChangeDetectionStrategy.OnPush, template: '' })
+@Component({ changeDetection: ChangeDetectionStrategy.OnPush, template: `<ng-content />` })
 class DummyComponent {}
 
-const testRoutes: Routes = [{ path: AppPaths.products, component: DummyComponent }];
+const testRoutes: Routes = [{ path: APP_PATHS.products, component: DummyComponent }];
 
 describe('ProductNotFoundComponent', () => {
   let fixture: ComponentFixture<ProductNotFoundComponent>;

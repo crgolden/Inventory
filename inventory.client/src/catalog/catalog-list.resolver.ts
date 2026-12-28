@@ -17,7 +17,7 @@ export const catalogListResolver: ResolveFn<CatalogPage | null> = (
 ): Observable<CatalogPage | null> =>
   inject(CatalogService)
     .getAll({
-      search: catalogSearchFrom(route.queryParams) || undefined,
+      search: catalogSearchFrom(route.queryParams) ?? undefined,
       orderBy: catalogOrderByFrom(route.queryParams),
       orderDir: catalogOrderDirFrom(route.queryParams),
       page: catalogPageFrom(route.queryParams),

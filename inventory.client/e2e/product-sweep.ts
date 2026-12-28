@@ -12,7 +12,6 @@ import {
 
 export const CSRF_HEADERS = { [CSRF_HEADER]: CSRF_HEADER_VALUE } as const;
 
-const CATALOG_SWEEP_PAGE_SIZE = e2eSettings.catalogSweepPageSize;
 const NOT_OURS_TO_REMOVE_STATUSES: ReadonlySet<number> = new Set([409, 404]);
 
 export interface SweepPrefixes {
@@ -55,7 +54,7 @@ async function sweepCatalogRows(page: Page, modelNumberPrefix: string): Promise<
   const filter = `startswith(ModelNumber,'${modelNumberPrefix}-')`;
   const listed = await page.request.get(
     `${AUTHORIZED_CATALOG_ODATA_URL}?${ODataQueryOptions.filter}=${encodeURIComponent(filter)}` +
-      `&${ODataQueryOptions.select}=Id&${ODataQueryOptions.top}=${CATALOG_SWEEP_PAGE_SIZE}`,
+      `&${ODataQueryOptions.select}=Id&${ODataQueryOptions.top}=${e2eSettings.catalogSweepPageSize}`,
     { headers: CSRF_HEADERS },
   );
   if (!listed.ok()) {

@@ -5,16 +5,20 @@ import { PageContainerDirective } from '@crgolden/modules/primitives';
 import { NavMenuComponent } from '../nav-menu/nav-menu.component';
 import { AuthService } from '../auth/auth.service';
 import { SILENT_LOGIN_SOURCE } from '../auth/auth-contract';
+import { PAGE_TITLES, pageTitle } from '../page-title';
+
+const WINDOW_MESSAGE = '(window:message)';
+
+const HANDLE_MESSAGE = 'onMessage($event)';
+
+const TEMPLATE_URL = './app.component.html';
 
 @Component({
   selector: 'app-root',
   imports: [RouterOutlet, NavMenuComponent, PageContainerDirective],
-  templateUrl: './app.component.html',
+  templateUrl: TEMPLATE_URL,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: {
-    class: 'block',
-    '(window:message)': 'onMessage($event)'
-  }
+  host: { class: 'block', [WINDOW_MESSAGE]: HANDLE_MESSAGE },
 })
 export class AppComponent implements AfterViewInit {
 
@@ -24,7 +28,7 @@ export class AppComponent implements AfterViewInit {
   public readonly iframeVisible = signal(false);
 
   ngAfterViewInit(): void {
-    this.titleService.setTitle('Inventory | Home');
+    this.titleService.setTitle(pageTitle(PAGE_TITLES.home));
 
     if (this.authService.isAuthenticated()) {
       return;

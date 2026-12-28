@@ -7,9 +7,12 @@ const importX = interop(require('eslint-plugin-import-x'));
 const angular = interop(require('@angular-eslint/eslint-plugin'));
 const { blocks } = require('./eslint-sonar.rules.json');
 
-const javascriptPlugins = { sonarjs, unicorn, 'import-x': importX, '@typescript-eslint': tseslint.plugin };
-const typescriptPlugins = { ...javascriptPlugins, '@angular-eslint': angular };
-const typescriptParserOptions = { projectService: { allowDefaultProject: ['*.ts', '*.mts', '*.cts'] }, tsconfigRootDir: __dirname };
+const PLUGIN_NAMESPACES = { importX: 'import-x', typescriptEslint: '@typescript-eslint', angular: '@angular-eslint' };
+const TYPED_PROJECTS = ['*.ts', '*.mts', '*.cts'];
+
+const javascriptPlugins = { sonarjs, unicorn, [PLUGIN_NAMESPACES.importX]: importX, [PLUGIN_NAMESPACES.typescriptEslint]: tseslint.plugin };
+const typescriptPlugins = { ...javascriptPlugins, [PLUGIN_NAMESPACES.angular]: angular };
+const typescriptParserOptions = { projectService: { allowDefaultProject: TYPED_PROJECTS }, tsconfigRootDir: __dirname };
 
 module.exports = blocks.map((block) => ({
   files: block.files,

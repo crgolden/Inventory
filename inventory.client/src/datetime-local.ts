@@ -1,5 +1,11 @@
+const PADDING_DIGIT = '0';
+
+const YEAR_WIDTH = 4;
+
+const PART_WIDTH = 2;
+
 function pad(value: number, width: number): string {
-  return String(value).padStart(width, '0');
+  return String(value).padStart(width, PADDING_DIGIT);
 }
 
 export function utcInstantToDateTimeLocalInput(iso: string | null): string | null {
@@ -12,8 +18,8 @@ export function utcInstantToDateTimeLocalInput(iso: string | null): string | nul
     return null;
   }
 
-  const date = `${pad(parsed.getFullYear(), 4)}-${pad(parsed.getMonth() + 1, 2)}-${pad(parsed.getDate(), 2)}`;
-  const time = `${pad(parsed.getHours(), 2)}:${pad(parsed.getMinutes(), 2)}`;
+  const date = `${pad(parsed.getFullYear(), YEAR_WIDTH)}-${pad(parsed.getMonth() + 1, PART_WIDTH)}-${pad(parsed.getDate(), PART_WIDTH)}`;
+  const time = `${pad(parsed.getHours(), PART_WIDTH)}:${pad(parsed.getMinutes(), PART_WIDTH)}`;
   return `${date}T${time}`;
 }
 

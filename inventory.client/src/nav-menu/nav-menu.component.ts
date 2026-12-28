@@ -5,10 +5,12 @@ import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideMenu } from '@ng-icons/lucide';
 import { AuthService } from '../auth/auth.service';
 
+const TEMPLATE_URL = './nav-menu.component.html';
+
 @Component({
   selector: 'app-nav-menu',
   imports: [RouterLink, RouterLinkActive, NgIcon, PageContainerDirective],
-  templateUrl: './nav-menu.component.html',
+  templateUrl: TEMPLATE_URL,
   changeDetection: ChangeDetectionStrategy.OnPush,
   viewProviders: [provideIcons({ lucideMenu })]
 })

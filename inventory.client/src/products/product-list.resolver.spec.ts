@@ -43,6 +43,22 @@ describe('productListResolver', () => {
     expect(received).toBeUndefined();
   });
 
+  it('asks for the whole list when the URL carries an empty search term', async () => {
+    let received: string | undefined = newText();
+
+    await run(
+      {
+        getAll: (search?: string) => {
+          received = search;
+          return of(ITEMS);
+        }
+      },
+      { q: document.createElement('input').value }
+    );
+
+    expect(received).toBeUndefined();
+  });
+
   it('resolves the filtered list a shared link asks for, rather than the unfiltered one', async () => {
     const term = newText();
     let received: string | undefined;

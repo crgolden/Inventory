@@ -12,7 +12,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { ButtonPrimaryDirective, ButtonSecondaryDirective } from '@crgolden/modules/primitives';
 import { ChatService } from './chat.service';
-import { ChatMessage, ChatRoles, ProductContext } from './chat.model';
+import { ChatMessage, CHAT_ROLES, ProductContext } from './chat.model';
 import { MarkdownPipe } from './markdown.pipe';
 import { MarkdownProseDirective } from './markdown-prose.directive';
 
@@ -32,10 +32,18 @@ export const CHAT_START_FAILED_MESSAGE = 'Could not start a chat. Please try aga
 
 export const STREAM_FAILED_MESSAGE = 'The reply stopped unexpectedly. Please send your message again.';
 
+const SEND_KEY = 'Enter';
+
+const CHAT_TITLE_PREFIX = 'Manual:';
+
+const LONGEST_CHAT_TITLE = 60;
+
+const TEMPLATE_URL = './manual-chat.component.html';
+
 @Component({
   selector: 'app-manual-chat',
   imports: [FormsModule, MarkdownPipe, MarkdownProseDirective, ButtonPrimaryDirective, ButtonSecondaryDirective],
-  templateUrl: './manual-chat.component.html',
+  templateUrl: TEMPLATE_URL,
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'flex min-h-0 flex-auto flex-col' },
 })
@@ -48,7 +56,7 @@ export class ManualChatComponent {
   readonly manualUrlSelected = output<string>();
 
   readonly messages = signal<ChatMessage[]>([]);
-  readonly input = signal('');
+  readonly input = signal<string | null>(null);
   readonly streaming = signal(false);
   readonly chatId = signal<string | null>(null);
   readonly error = signal<string | null>(null);
@@ -66,7 +74,7 @@ export class ManualChatComponent {
   }
 
   send(): void {
-    const text = this.input().trim();
+    const text = this.input()?.trim();
     if (!text || this.streaming()) return;
 
     const existingId = this.chatId();
@@ -107,7 +115,7 @@ export class ManualChatComponent {
   }
 
   onKeydown(event: KeyboardEvent): void {
-    if (event.key === 'Enter' && !event.shiftKey) {
+    if (event.key === SEND_KEY && !event.shiftKey) {
       event.preventDefault();
       this.send();
     }
@@ -116,10 +124,10 @@ export class ManualChatComponent {
   private dispatch(chatId: string, text: string): void {
     this.messages.update(msgs => [
       ...msgs,
-      { role: ChatRoles.user, content: text },
-      { role: ChatRoles.assistant, content: '' },
+      { role: CHAT_ROLES.user, content: text },
+      { role: CHAT_ROLES.assistant, content: null },
     ]);
-    this.input.set('');
+    this.input.set(null);
     this.streaming.set(true);
     this.error.set(null);
 
@@ -134,7 +142,7 @@ export class ManualChatComponent {
           }
 
           const updated = [...msgs];
-          updated[updated.length - 1] = { ...last, content: last.content + delta };
+          updated[updated.length - 1] = { ...last, content: last.content === null ? delta : last.content + delta };
           return updated;
         });
       },
@@ -148,12 +156,12 @@ export class ManualChatComponent {
 
   private buildInitialTitle(): string | null {
     const ctx = this.productContext();
-    const parts = ['Manual:', ctx?.name, ctx?.brand, ctx?.modelNumber].filter(Boolean) as string[];
+    const parts = [CHAT_TITLE_PREFIX, ctx?.name, ctx?.brand, ctx?.modelNumber].filter(Boolean) as string[];
     if (parts.length <= 1) {
       return null;
     }
 
     const title = parts.join(' ');
-    return title.length > 60 ? `${title.slice(0, 60)}…` : title;
+    return title.length > LONGEST_CHAT_TITLE ? `${title.slice(0, LONGEST_CHAT_TITLE)}…` : title;
   }
 }

@@ -38,8 +38,12 @@ function stubbedChatService(reply: string): Pick<ChatService, 'createChat' | 'up
   };
 }
 
+function newNumberWithin({ fewest, ceiling }: { fewest: number; ceiling: number }): number {
+  return randomIntBetween(fewest, ceiling);
+}
+
 function longReplyNaming(manualUrl: string): string {
-  const paragraphs = Array.from({ length: randomIntBetween(8, 12) }, () => newDisplayName());
+  const paragraphs = Array.from({ length: newNumberWithin(layoutSettings.replyParagraphs) }, () => newDisplayName());
   return [`${newDisplayName()} ${manualUrl}`, ...paragraphs].join(MARKDOWN_PARAGRAPH_BREAK);
 }
 
@@ -119,7 +123,7 @@ describe('ManualChatPanelComponent layout in a real browser', () => {
   });
 
   it('the message list scrolls inside the panel rather than spilling past it', async () => {
-    const messagesOverflowingThePanel = randomIntBetween(6, 10);
+    const messagesOverflowingThePanel = newNumberWithin(layoutSettings.messagesOverflowingThePanel);
     const fixture = await openThePanelAt(layoutSettings.wideViewport, longReplyNaming(newHttpsAddress()));
 
     sendMessages(fixture, messagesOverflowingThePanel);

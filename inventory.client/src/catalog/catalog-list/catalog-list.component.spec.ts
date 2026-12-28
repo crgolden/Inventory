@@ -6,9 +6,9 @@ import {
   newDisplayName,
   newId,
   newPercent,
+  newSeveralPagesBelow,
   newText,
   newUtcInstant,
-  randomIntBetween,
 } from '@crgolden/modules/testing';
 import { CATALOG_LOAD_ERROR, CatalogListComponent } from './catalog-list.component';
 import { CatalogService } from '../catalog.service';
@@ -17,16 +17,18 @@ import { ActivatedRoute, Data, Params, provideRouter, Router, Routes } from '@an
 import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { BehaviorSubject, of } from 'rxjs';
 import { CatalogProduct } from '../catalog-product.model';
-import { CatalogSortDirections } from '../catalog-sort-directions';
-import { CatalogSortColumns } from '../catalog-api';
-import { CATALOG_PAGE_SIZE, DEFAULT_CATALOG_SORT } from '../catalog-query';
-import { AppPaths } from '../../app/app-paths';
+import { CATALOG_SORT_DIRECTIONS } from '../catalog-sort-directions';
+import { CATALOG_SORT_COLUMNS } from '../catalog-api';
+import { CATALOG_PAGE_SIZE, FIRST_PAGE } from '../catalog-query';
+import { APP_PATHS } from '../../app/app-paths';
 import { CATALOG_ROW_ID_PREFIX, catalogNameId } from '../../catalog-row-ids';
 
-@Component({ changeDetection: ChangeDetectionStrategy.OnPush, template: '' })
+const NO_ROWS = 0;
+
+@Component({ changeDetection: ChangeDetectionStrategy.OnPush, template: `<ng-content />` })
 class DummyComponent {}
 
-const testRoutes: Routes = [{ path: `${AppPaths.catalog}/:${newText()}`, component: DummyComponent }];
+const testRoutes: Routes = [{ path: `${APP_PATHS.catalog}/:${newText()}`, component: DummyComponent }];
 
 function newCatalogProduct(): CatalogProduct {
   return {
@@ -149,33 +151,33 @@ describe('CatalogListComponent', () => {
 
   it('offers every column header as a link rather than a click handler', () => {
     const headers = fixture.debugElement.queryAll(By.css('thead a'));
-    expect(headers).toHaveLength(Object.values(CatalogSortColumns).length);
+    expect(headers).toHaveLength(Object.values(CATALOG_SORT_COLUMNS).length);
     expect(fixture.debugElement.queryAll(By.css('thead button'))).toHaveLength(0);
   });
 
   it('the default column offers descending once it is the active ascending sort', () => {
-    expect(fixture.componentInstance.sortParams(DEFAULT_CATALOG_SORT)).toEqual({
+    expect(fixture.componentInstance.sortParams(CATALOG_SORT_COLUMNS.name)).toEqual({
       orderBy: null,
-      orderDir: CatalogSortDirections.desc,
+      orderDir: CATALOG_SORT_DIRECTIONS.desc,
       page: null,
     });
   });
 
   it('a different column offers ascending, and drops orderDir rather than writing the default', () => {
-    expect(fixture.componentInstance.sortParams(CatalogSortColumns.brand)).toEqual({
-      orderBy: CatalogSortColumns.brand,
+    expect(fixture.componentInstance.sortParams(CATALOG_SORT_COLUMNS.brand)).toEqual({
+      orderBy: CATALOG_SORT_COLUMNS.brand,
       orderDir: null,
       page: null,
     });
   });
 
   it('reads the order the URL names into its controls', async () => {
-    queryParams$.next({ orderBy: CatalogSortColumns.brand, orderDir: CatalogSortDirections.desc });
+    queryParams$.next({ orderBy: CATALOG_SORT_COLUMNS.brand, orderDir: CATALOG_SORT_DIRECTIONS.desc });
     await vi.runAllTimersAsync();
     fixture.detectChanges();
 
-    expect(fixture.componentInstance.orderBy()).toBe(CatalogSortColumns.brand);
-    expect(fixture.componentInstance.orderDir()).toBe(CatalogSortDirections.desc);
+    expect(fixture.componentInstance.orderBy()).toBe(CATALOG_SORT_COLUMNS.brand);
+    expect(fixture.componentInstance.orderDir()).toBe(CATALOG_SORT_DIRECTIONS.desc);
   });
 
   it('falls back to the default order when the URL names a column that does not exist', async () => {
@@ -183,8 +185,8 @@ describe('CatalogListComponent', () => {
     await vi.runAllTimersAsync();
     fixture.detectChanges();
 
-    expect(fixture.componentInstance.orderBy()).toBe(DEFAULT_CATALOG_SORT);
-    expect(fixture.componentInstance.orderDir()).toBe(CatalogSortDirections.asc);
+    expect(fixture.componentInstance.orderBy()).toBe(CATALOG_SORT_COLUMNS.name);
+    expect(fixture.componentInstance.orderDir()).toBe(CATALOG_SORT_DIRECTIONS.asc);
   });
 
   it('typing in the search input writes the term to the URL after debounce, so the resolver re-runs', async () => {
@@ -208,7 +210,7 @@ describe('CatalogListComponent', () => {
   it('shows no-match message when the resolver answers an empty page', async () => {
     const unmatched = newText();
     queryParams$.next({ q: unmatched });
-    data$.next({ catalog: { items: [], total: 0 } });
+    data$.next({ catalog: { items: [], total: NO_ROWS } });
     await vi.runAllTimersAsync();
     fixture.detectChanges();
 
@@ -239,7 +241,7 @@ describe('CatalogListComponent', () => {
   });
 
   it('Next Page becomes a link carrying the next page when the total exceeds one page', () => {
-    const nextPage = 1 + 1;
+    const nextPage = FIRST_PAGE + 1;
     fixture.componentInstance.total.set(morePagesThanOne().total);
     fixture.detectChanges();
 
@@ -249,11 +251,11 @@ describe('CatalogListComponent', () => {
   });
 
   it('drops the page parameter rather than writing page=1, so the first page has one URL', () => {
-    expect(fixture.componentInstance.pageParams(1)).toEqual({ page: null });
+    expect(fixture.componentInstance.pageParams(FIRST_PAGE)).toEqual({ page: null });
   });
 
   it('reads the page the URL names into its controls', async () => {
-    const requestedPage = randomIntBetween(2, CATALOG_PAGE_SIZE);
+    const requestedPage = newSeveralPagesBelow(CATALOG_PAGE_SIZE);
     queryParams$.next({ page: String(requestedPage) });
     data$.next({ catalog: { items: mockProducts, total: requestedPage * CATALOG_PAGE_SIZE } });
     await vi.runAllTimersAsync();
@@ -263,7 +265,7 @@ describe('CatalogListComponent', () => {
   });
 
   it('never fetches the catalog itself, on the first render or on a URL change', async () => {
-    queryParams$.next({ page: String(randomIntBetween(2, CATALOG_PAGE_SIZE)), q: newText() });
+    queryParams$.next({ page: String(newSeveralPagesBelow(CATALOG_PAGE_SIZE)), q: newText() });
     data$.next({ catalog: morePagesThanOne() });
     await vi.runAllTimersAsync();
     fixture.detectChanges();

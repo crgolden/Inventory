@@ -120,7 +120,7 @@ playwright.config.ts
   ├── webServer: node e2e/mocks/oidc-server.ts, products-server.ts, manuals-server.ts
   ├── webServer: dotnet run --project ../Inventory.Server --no-build --configuration Release
   │              (https://localhost:7150, the build the gate's own step made)
-  ├── webServer: npm start                                  (https://localhost:44212)
+  ├── webServer: npm start                                  (https://localhost:4212)
   ├── project "setup"     -> auth.setup.ts, sign-in through the BFF against the mock OIDC provider
   ├── project "chromium"  -> e2e/features/*.feature, compiled by bddgen into .features-gen/chromium,
   │                          steps in e2e/steps/, reusing e2e/.auth/user.json
@@ -135,15 +135,16 @@ ordinary configuration keys (`OidcAuthority`, `ProductsApiAddress`, `ManualsApiA
 secret) and `OpenIdConnectOptions:RequireHttpsMetadata = false`, the one setting that lets it take a plain-HTTP
 provider; production leaves it at its default, `true`.
 
-**Every fixed local port sits below 49152.** Windows' dynamic range is 49152-65535, and WSL's network service
-(`winnat`) reserves 100-port blocks at fresh places in it on each boot (`netsh interface ipv4 show excludedportrange
-protocol=tcp`); a dev server whose port lands in one fails `listen EACCES: permission denied`, the BFF's SpaProxy
-logs only `Couldn't start the SPA development server`, and Playwright times out on `config.webServer`.
+**Every fixed local port sits below 32768.** Linux, which CI runs on, gives ports 32768-60999 to outgoing connections,
+so any client socket can hold a server's port there before the server starts. Windows' dynamic range is 49152-65535, and
+WSL's network service (`winnat`) reserves 100-port blocks at fresh places in it on each boot (`netsh interface ipv4 show
+excludedportrange protocol=tcp`); a dev server whose port lands in one fails `listen EACCES: permission denied`. Either
+way the BFF's SpaProxy logs at most `Couldn't start the SPA development server`, and Playwright times out on
+`config.webServer`.
 
-**`[WebServer] An unhandled exception occurred: Port 44212 is already in use` is not the failure.** Green CI runs print
-it ahead of their passing tests, so it says nothing about the run on its own. A web server that really failed ends the
-run with `Error: Process from config.webServer was not able to start`; read the verdict from that line and the test
-summary, never from the port line.
+**One `[WebServer] An unhandled exception occurred: Port 4212 is already in use` is normal; two mean no dev server
+started.** The BFF's SpaProxy and Playwright each start the client, so the second to start always prints it. Two lines
+mean something else held the port, and the run ends with `Error: Timed out waiting 60000ms from config.webServer`.
 
 ### Authentication
 
@@ -383,7 +384,7 @@ CI uploads these artifacts separately from TRX:
 | Job | Artifact |
 |---|---|
 | Browser E2E | `inventory-browser-e2e-artifacts` |
-| Synthetic walker | `synthetic-playwright-report`, `synthetic-playwright-artifacts` |
+| Synthetic walker | `synthetic-walk-encrypted`, encrypted to `WALKER_ARTIFACTS_CERTIFICATE` because a walk's report holds live session cookies |
 
 GitHub Actions artifacts are the only reporting destination.
 
@@ -398,7 +399,7 @@ Do not run Git commands when implementing or verifying Playwright reporting chan
 
 ## Local SonarCloud analysis
 
-Generate coverage files first, then run from `Inventory/`. Unit coverage is OpenCover (branch-bearing,
+Generate coverage files first, then run from the repo root. Unit coverage is OpenCover (branch-bearing,
 via `coverlet.console` pinned in `dotnet-tools.json`, restored with `dotnet tool restore`) and the frontend
 emits LCOV. SonarCloud unions the two. **The browser E2E suite contributes no coverage report**: it drives a
 deployed BFF out of process, so nothing instruments it, and `inventory.client/e2e/**` sits in
@@ -425,7 +426,7 @@ sonar-scanner `
   "-Dsonar.sources=Inventory.Server,inventory.client/src" `
   "-Dsonar.tests=Inventory.Tests.Unit" `
   "-Dsonar.exclusions=**/bin/**,**/obj/**,**/node_modules/**,**/*.d.ts" `
-  "-Dsonar.coverage.exclusions=inventory.client/e2e/**,inventory.client/src/test-setup*.ts,**/Program.cs,inventory.client/**/*.config.*,inventory.client/src/environments/**,inventory.client/src/main.ts,inventory.client/aspnetcore-https.js,inventory.client/start-os.js,gate.ps1" `
+  "-Dsonar.coverage.exclusions=inventory.client/e2e/**,inventory.client/src/test-setup*.ts,**/Program.cs,inventory.client/**/*.config.*,inventory.client/src/environments/**,inventory.client/src/main.ts,inventory.client/aspnetcore-https.io.js,inventory.client/start-os.io.js,gate.ps1" `
   "-Dsonar.test.inclusions=**/*.spec.ts" `
   "-Dsonar.cs.opencover.reportsPaths=coverage.opencover.xml" `
   "-Dsonar.javascript.lcov.reportPaths=inventory.client/coverage/lcov.info"

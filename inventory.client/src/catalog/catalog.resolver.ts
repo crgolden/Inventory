@@ -1,8 +1,9 @@
 import { inject } from '@angular/core';
 import { ResolveFn, Router } from '@angular/router';
 import { catchError, EMPTY } from 'rxjs';
-import { HttpErrorResponse } from '@angular/common/http';
+import { HttpErrorResponse, HttpStatusCode } from '@angular/common/http';
 import { CATALOG_NOT_FOUND_URL, CATALOG_URL, ROUTE_ID_PARAMETER } from '../app/app-paths';
+import { statusCodeOf } from '../http-status';
 import { CatalogProduct } from './catalog-product.model';
 import { CatalogService } from './catalog.service';
 
@@ -18,7 +19,7 @@ export const catalogResolver: ResolveFn<CatalogProduct> = route => {
 
   return catalogService.getById(id).pipe(
     catchError((err: HttpErrorResponse) => {
-      if (err.status === 404) {
+      if (statusCodeOf(err) === HttpStatusCode.NotFound) {
         void router.navigate([CATALOG_NOT_FOUND_URL]);
       } else {
         void router.navigate([CATALOG_URL]);

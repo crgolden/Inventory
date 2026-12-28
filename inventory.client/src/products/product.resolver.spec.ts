@@ -12,14 +12,14 @@ import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { productResolver } from './product.resolver';
 import { ProductService } from './product.service';
 import { InventoryItemView } from './inventory-item.model';
-import { AppPaths, PRODUCTS_NOT_FOUND_URL, PRODUCTS_URL, ROUTE_ID_PARAMETER } from '../app/app-paths';
+import { APP_PATHS, PRODUCTS_NOT_FOUND_URL, PRODUCTS_URL, ROUTE_ID_PARAMETER } from '../app/app-paths';
 
-@Component({ changeDetection: ChangeDetectionStrategy.OnPush, template: '' })
+@Component({ changeDetection: ChangeDetectionStrategy.OnPush, template: `<ng-content />` })
 class DummyComponent {}
 
 const testRoutes = [
-  { path: AppPaths.products, component: DummyComponent },
-  { path: `${AppPaths.products}/${AppPaths.notFound}`, component: DummyComponent },
+  { path: APP_PATHS.products, component: DummyComponent },
+  { path: `${APP_PATHS.products}/${APP_PATHS.notFound}`, component: DummyComponent },
 ];
 
 const mockProduct: InventoryItemView = {

@@ -6,10 +6,14 @@ import { provideNgIconsConfig } from '@ng-icons/core';
 import { appInterceptor} from './app.interceptor';
 import { AuthService } from '../auth/auth.service';
 
+const SCROLLING_ENABLED = 'enabled';
+
+const ICON_SIZE = '1em';
+
 export const appConfig: ApplicationConfig = {
   providers: [
     provideZonelessChangeDetection(),
-    provideRouter(routes, withInMemoryScrolling({ scrollPositionRestoration: 'enabled' })),
+    provideRouter(routes, withInMemoryScrolling({ scrollPositionRestoration: SCROLLING_ENABLED })),
     provideHttpClient(
       withInterceptors([appInterceptor])
     ),
@@ -17,6 +21,6 @@ export const appConfig: ApplicationConfig = {
       const authService = inject(AuthService);
       return authService.initialize();
     }),
-    provideNgIconsConfig({ size: '1em' })
+    provideNgIconsConfig({ size: ICON_SIZE })
   ]
 };

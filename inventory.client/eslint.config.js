@@ -6,13 +6,44 @@ const angular = require('angular-eslint');
 const prettierConfig = require('eslint-config-prettier');
 const crgoldenAngular = require('@crgolden/modules/eslint-angular');
 const sonar = require('./eslint-sonar.config.cjs');
+const sourceFiles = require('./source-files.json');
+
+const IGNORED_FOLDERS = ['.angular/', 'coverage/', 'dist/', 'out-tsc/'];
+
+const SPEC_FILES = ['**/*.spec.ts'];
+
+const TEMPLATE_FILES = ['**/*.html'];
+
+const TYPESCRIPT_FILES = ['**/*.ts'];
+
+const APPLICATION_RULES = {
+  '@angular-eslint/directive-selector': ['error', { type: 'attribute', prefix: 'app', style: 'camelCase' }],
+  '@angular-eslint/component-selector': ['error', { type: 'element', prefix: 'app', style: 'kebab-case' }],
+  '@typescript-eslint/unbound-method': ['error', { ignoreStatic: true }],
+  'no-inline-comments': 'error',
+  'crgolden/no-component-data-fetch': 'error',
+  'crgolden/no-component-navigation': ['error', { exemptMethods: ['writeListStateToUrl'] }],
+};
+
+const SPEC_RULES = {
+  '@typescript-eslint/no-unsafe-member-access': 'off',
+  '@typescript-eslint/no-unsafe-call': 'off',
+  '@typescript-eslint/no-unsafe-assignment': 'off',
+  '@typescript-eslint/no-unsafe-argument': 'off',
+  '@typescript-eslint/unbound-method': 'off',
+  '@typescript-eslint/require-await': 'off',
+};
+
+const TEMPLATE_RULES = {
+  'crgolden/no-click-navigation': 'error',
+};
 
 module.exports = defineConfig(
   {
-    ignores: ['.angular/', 'coverage/', 'dist/', 'out-tsc/'],
+    ignores: IGNORED_FOLDERS,
   },
   {
-    files: ['src/**/*.ts'],
+    files: sourceFiles.application,
     extends: [
       eslint.configs.recommended,
       ...tseslint.configs.recommendedTypeChecked,
@@ -27,39 +58,23 @@ module.exports = defineConfig(
         tsconfigRootDir: __dirname,
       },
     },
-    rules: {
-      '@angular-eslint/directive-selector': ['error', { type: 'attribute', prefix: 'app', style: 'camelCase' }],
-      '@angular-eslint/component-selector': ['error', { type: 'element', prefix: 'app', style: 'kebab-case' }],
-      '@typescript-eslint/unbound-method': ['error', { ignoreStatic: true }],
-      'no-inline-comments': 'error',
-      'crgolden/no-component-data-fetch': 'error',
-      'crgolden/no-component-navigation': ['error', { exemptMethods: ['writeListStateToUrl'] }],
-    },
+    rules: APPLICATION_RULES,
   },
   {
-    files: ['**/*.spec.ts'],
-    rules: {
-      '@typescript-eslint/no-unsafe-member-access': 'off',
-      '@typescript-eslint/no-unsafe-call': 'off',
-      '@typescript-eslint/no-unsafe-assignment': 'off',
-      '@typescript-eslint/no-unsafe-argument': 'off',
-      '@typescript-eslint/unbound-method': 'off',
-      '@typescript-eslint/require-await': 'off',
-    },
+    files: SPEC_FILES,
+    rules: SPEC_RULES,
   },
   {
-    files: ['**/*.html'],
+    files: TEMPLATE_FILES,
     extends: [
       ...angular.configs.templateRecommended,
       ...angular.configs.templateAccessibility,
     ],
     plugins: { crgolden: crgoldenAngular },
-    rules: {
-      'crgolden/no-click-navigation': 'error',
-    },
+    rules: TEMPLATE_RULES,
   },
   {
-    files: ['**/*.ts'],
+    files: TYPESCRIPT_FILES,
     plugins: { crgolden: crgoldenAngular },
   },
   ...sonar,

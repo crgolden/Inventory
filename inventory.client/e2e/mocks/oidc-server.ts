@@ -1,9 +1,9 @@
 import { constants } from 'node:http2';
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
 import { generateKeyPairSync, randomUUID, sign } from 'node:crypto';
-import { newEmailAddress, newPathSegment, randomIntBetween } from '@crgolden/modules/testing';
+import { newCount, newEmailAddress, newPathSegment } from '@crgolden/modules/testing';
 import { identityCookieArgument, localOrigin, portArgument } from './mock-dependencies.ts';
-import { JoseConstants } from './jose-constants.ts';
+import { JoseConstants, SECONDS_PER_HOUR } from './jose-constants.ts';
 import { NodeBufferEncodings, NodeCryptoConstants } from './node-constants.ts';
 import {
   HttpBasicCredentials,
@@ -12,13 +12,13 @@ import {
   OidcErrors,
   OidcParameters,
 } from './oidc-constants.ts';
-import { CONTENT_TYPE_HEADER, HttpMethods } from '../../src/app/http-headers.ts';
+import { CONTENT_TYPE_HEADER, HTTP_METHODS } from '../../src/app/http-headers.ts';
 import { JSON_CONTENT_TYPE } from '../../src/products/manual-chat/chat-api.ts';
 
 const PORT = portArgument();
 const ISSUER = localOrigin(PORT);
 const IDENTITY_COOKIE = identityCookieArgument();
-const TOKEN_LIFETIME_SECONDS = randomIntBetween(3600, 86400);
+const TOKEN_LIFETIME_SECONDS = SECONDS_PER_HOUR * newCount();
 const KEY_ID = randomUUID();
 
 const EndpointPaths = {
@@ -65,9 +65,9 @@ function readCookie(request: IncomingMessage, name: string): string | null {
     return null;
   }
   for (const pair of header.split(';')) {
-    const separator = pair.indexOf('=');
-    if (separator !== -1 && pair.slice(0, separator).trim() === name) {
-      return decodeURIComponent(pair.slice(separator + 1).trim());
+    const [cookieName, ...valueParts] = pair.split('=');
+    if (valueParts.length > 0 && cookieName.trim() === name) {
+      return decodeURIComponent(valueParts.join('=').trim());
     }
   }
   return null;
@@ -205,14 +205,14 @@ function discover(response: ServerResponse): void {
 
 createServer((request, response) => {
   const url = new URL(request.url ?? '/', ISSUER);
-  const isGet = request.method === HttpMethods.get;
+  const isGet = request.method === HTTP_METHODS.get;
   if (isGet && url.pathname === OidcDiscovery.path) {
     discover(response);
   } else if (isGet && url.pathname === EndpointPaths.jwks) {
     sendJson(response, constants.HTTP_STATUS_OK, { keys: [publicJwk] });
   } else if (isGet && url.pathname === EndpointPaths.authorize) {
     authorize(request, response, url.searchParams);
-  } else if (request.method === HttpMethods.post && url.pathname === EndpointPaths.token) {
+  } else if (request.method === HTTP_METHODS.post && url.pathname === EndpointPaths.token) {
     void token(request, response);
   } else if (isGet && url.pathname === EndpointPaths.userInfo) {
     userInfo(request, response);

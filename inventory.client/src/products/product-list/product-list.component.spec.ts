@@ -16,15 +16,15 @@ import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { BehaviorSubject, of, throwError } from 'rxjs';
 import { HttpErrorResponse, HttpStatusCode } from '@angular/common/http';
 import { InventoryItemView } from '../inventory-item.model';
-import { AppPaths } from '../../app/app-paths';
+import { APP_PATHS } from '../../app/app-paths';
 import { PRODUCT_ROW_ID_PREFIX, confirmDeleteProductId, deleteProductId, productNameId } from '../../product-row-ids';
 
-@Component({ changeDetection: ChangeDetectionStrategy.OnPush, template: '' })
+@Component({ changeDetection: ChangeDetectionStrategy.OnPush, template: `<ng-content />` })
 class DummyComponent {}
 
 const testRoutes: Routes = [
-  { path: `${AppPaths.products}/${AppPaths.newProduct}`, component: DummyComponent },
-  { path: `${AppPaths.products}/:${newText()}`, component: DummyComponent },
+  { path: `${APP_PATHS.products}/${APP_PATHS.newProduct}`, component: DummyComponent },
+  { path: `${APP_PATHS.products}/:${newText()}`, component: DummyComponent },
 ];
 
 function newPrice(): number {
@@ -67,7 +67,7 @@ describe('ProductListComponent', () => {
 
     mockService = {
       getAll: vi.fn(() => of(mockProducts)),
-      delete: vi.fn(() => of(void 0)),
+      delete: vi.fn(() => of(undefined)),
     };
 
     queryParams$ = new BehaviorSubject<Params>({});
@@ -166,7 +166,7 @@ describe('ProductListComponent', () => {
     input.dispatchEvent(new Event('input'));
     fixture.detectChanges();
 
-    void router.navigateByUrl(`/${AppPaths.products}/${AppPaths.newProduct}`);
+    void router.navigateByUrl(`/${APP_PATHS.products}/${APP_PATHS.newProduct}`);
     await vi.runAllTimersAsync();
 
     expect(queryParams$.value['q']).toBeUndefined();

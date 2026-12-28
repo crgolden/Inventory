@@ -1,3 +1,4 @@
+import { ROOT_SCOPE } from '../injection-scope';
 import { HttpClient } from '@angular/common/http';
 import { computed, Injectable, Signal, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
@@ -9,7 +10,7 @@ export type { Claim } from './claim';
 export type Session = Claim[];
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: ROOT_SCOPE
 })
 export class AuthService {
 

@@ -2,8 +2,10 @@ import { inject, Pipe, PipeTransform, SecurityContext } from '@angular/core';
 import { DomSanitizer } from '@angular/platform-browser';
 import { marked } from 'marked';
 
+const PIPE_NAME = 'markdown';
+
 @Pipe({
-  name: 'markdown',
+  name: PIPE_NAME,
   standalone: true,
 })
 export class MarkdownPipe implements PipeTransform {

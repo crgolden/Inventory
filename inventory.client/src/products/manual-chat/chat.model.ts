@@ -9,16 +9,16 @@ export interface ChatHistoryMessage {
   text: string | null;
 }
 
-export const ChatRoles = {
+export const CHAT_ROLES = {
   user: 'user',
   assistant: 'assistant',
 } as const;
 
-export type ChatRole = (typeof ChatRoles)[keyof typeof ChatRoles];
+export type ChatRole = (typeof CHAT_ROLES)[keyof typeof CHAT_ROLES];
 
 export interface ChatMessage {
   role: ChatRole;
-  content: string;
+  content: string | null;
 }
 
 export interface ChatResponse {

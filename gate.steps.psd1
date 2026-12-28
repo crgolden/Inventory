@@ -23,7 +23,7 @@
             Run              = @('npm', 'run', 'lint')
             WorkingDirectory = 'inventory.client'
             Needs            = @('Install npm dependencies')
-            Inputs           = @('inventory.client/src/*', 'inventory.client/*.ts', 'inventory.client/*.mts', 'inventory.client/*.js', 'inventory.client/*.mjs', 'inventory.client/*.cjs', 'inventory.client/eslint-sonar.rules.json', 'inventory.client/angular.json', 'inventory.client/tsconfig*.json', 'inventory.client/package.json', 'inventory.client/package-lock.json')
+            Inputs           = @('inventory.client/src/*', 'inventory.client/*.ts', 'inventory.client/*.mts', 'inventory.client/*.js', 'inventory.client/*.mjs', 'inventory.client/*.cjs', 'inventory.client/eslint-sonar.rules.json', 'inventory.client/source-files.json','inventory.client/angular.json', 'inventory.client/tsconfig*.json', 'inventory.client/package.json', 'inventory.client/package-lock.json')
         }
         @{
             Name             = 'Type-check E2E specs'
@@ -67,7 +67,7 @@
                 '/d:sonar.cs.opencover.reportsPaths=coverage.opencover.xml',
                 '/d:sonar.javascript.lcov.reportPaths=coverage/lcov.info',
                 '/d:sonar.exclusions=**/bin/**,**/obj/**,**/node_modules/**,**/*.d.ts',
-                '/d:sonar.coverage.exclusions=inventory.client/e2e/**,inventory.client/src/test-setup*.ts,**/Program.cs,inventory.client/**/*.config.*,inventory.client/src/environments/**,inventory.client/src/main.ts,inventory.client/aspnetcore-https.js,inventory.client/start-os.js,gate.ps1,gate.steps.psd1,scripts/gate/**',
+                '/d:sonar.coverage.exclusions=inventory.client/e2e/**,inventory.client/src/test-setup*.ts,**/Program.cs,inventory.client/**/*.config.*,inventory.client/src/environments/**,inventory.client/src/main.ts,inventory.client/aspnetcore-https.io.js,inventory.client/start-os.io.js,gate.ps1,gate.steps.psd1,scripts/gate/**',
                 '/d:sonar.test.inclusions=**/*.spec.ts', '/d:sonar.qualitygate.wait=true', '/d:sonar.scanner.skipJreProvisioning=true',
                 '/d:sonar.scm.use.blame.algorithm=GIT_NATIVE_BLAME', '/d:sonar.branch.name={sonarBranch}'
             )

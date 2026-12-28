@@ -1,9 +1,9 @@
 import { constants } from 'node:http2';
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
 import { randomUUID } from 'node:crypto';
-import { CHATS_PATH, JSON_CONTENT_TYPE, SseFraming } from '../../src/products/manual-chat/chat-api.ts';
-import { ChatRoles, type Chat as ChatSummary, type ChatHistoryMessage } from '../../src/products/manual-chat/chat.model.ts';
-import { CONTENT_TYPE_HEADER, HttpMethods } from '../../src/app/http-headers.ts';
+import { CHATS_PATH, JSON_CONTENT_TYPE, SSE_FRAMING } from '../../src/products/manual-chat/chat-api.ts';
+import { CHAT_ROLES, type Chat as ChatSummary, type ChatHistoryMessage } from '../../src/products/manual-chat/chat.model.ts';
+import { CONTENT_TYPE_HEADER, HTTP_METHODS } from '../../src/app/http-headers.ts';
 import { portArgument } from './mock-dependencies.ts';
 import { NodeBufferEncodings } from './node-constants.ts';
 import { SseConstants } from './sse-constants.ts';
@@ -50,13 +50,13 @@ function replyTo(input: string): string {
 }
 
 function sseEvent(data: string): string {
-  return `${SseFraming.dataPrefix}${data}${SseConstants.eventTerminator}`;
+  return `${SSE_FRAMING.dataPrefix}${data}${SseConstants.eventTerminator}`;
 }
 
 async function appendExchange(request: IncomingMessage, chat: Chat): Promise<string> {
   const input = (await readJson<MessageRequest>(request)).input ?? randomUUID();
   const reply = replyTo(input);
-  chat.messages.push({ role: ChatRoles.user, text: input }, { role: ChatRoles.assistant, text: reply });
+  chat.messages.push({ role: CHAT_ROLES.user, text: input }, { role: CHAT_ROLES.assistant, text: reply });
   chat.title ??= input;
   return reply;
 }
@@ -65,7 +65,7 @@ async function stream(request: IncomingMessage, response: ServerResponse, chat: 
   const reply = await appendExchange(request, chat);
   response.writeHead(constants.HTTP_STATUS_OK, { [CONTENT_TYPE_HEADER]: SseConstants.contentType });
   response.write(sseEvent(JSON.stringify({ delta: { content: reply } })));
-  response.end(sseEvent(SseFraming.done));
+  response.end(sseEvent(SSE_FRAMING.done));
 }
 
 async function patchTitle(request: IncomingMessage, response: ServerResponse, chat: Chat): Promise<void> {
@@ -76,24 +76,24 @@ async function patchTitle(request: IncomingMessage, response: ServerResponse, ch
 type ChatHandler = (request: IncomingMessage, response: ServerResponse, chat: Chat) => void;
 
 const CHAT_ROUTES: readonly (readonly [RegExp, string, ChatHandler])[] = [
-  [CHAT_KEY, HttpMethods.get, (_request, response, chat) => sendJson(response, constants.HTTP_STATUS_OK, summary(chat))],
-  [CHAT_KEY, HttpMethods.patch, (request, response, chat) => void patchTitle(request, response, chat)],
-  [CHAT_KEY, HttpMethods.delete, (_request, response, chat) => {
+  [CHAT_KEY, HTTP_METHODS.get, (_request, response, chat) => sendJson(response, constants.HTTP_STATUS_OK, summary(chat))],
+  [CHAT_KEY, HTTP_METHODS.patch, (request, response, chat) => void patchTitle(request, response, chat)],
+  [CHAT_KEY, HTTP_METHODS.delete, (_request, response, chat) => {
     chats.delete(chat.chatId);
     sendStatus(response, constants.HTTP_STATUS_NO_CONTENT);
   }],
-  [CHAT_MESSAGES, HttpMethods.get, (_request, response, chat) => sendJson(response, constants.HTTP_STATUS_OK, chat.messages)],
-  [CHAT_MESSAGES, HttpMethods.post, (request, response, chat) =>
+  [CHAT_MESSAGES, HTTP_METHODS.get, (_request, response, chat) => sendJson(response, constants.HTTP_STATUS_OK, chat.messages)],
+  [CHAT_MESSAGES, HTTP_METHODS.post, (request, response, chat) =>
     void appendExchange(request, chat).then(reply => sendJson(response, constants.HTTP_STATUS_OK, { output: reply, chatId: chat.chatId }))],
-  [CHAT_STREAM, HttpMethods.post, (request, response, chat) => void stream(request, response, chat)],
+  [CHAT_STREAM, HTTP_METHODS.post, (request, response, chat) => void stream(request, response, chat)],
 ];
 
 function routeChats(request: IncomingMessage, response: ServerResponse): void {
-  if (request.method === HttpMethods.post) {
+  if (request.method === HTTP_METHODS.post) {
     const created: Chat = { chatId: randomUUID(), title: null, createdAt: Date.now(), messages: [] };
     chats.set(created.chatId, created);
     sendJson(response, constants.HTTP_STATUS_CREATED, summary(created));
-  } else if (request.method === HttpMethods.get) {
+  } else if (request.method === HTTP_METHODS.get) {
     sendJson(response, constants.HTTP_STATUS_OK, [...chats.values()].map(summary));
   } else {
     sendStatus(response, constants.HTTP_STATUS_NOT_FOUND);

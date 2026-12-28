@@ -1,7 +1,7 @@
 import { constants } from 'node:http2';
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
 import { randomUUID } from 'node:crypto';
-import { randomIntBetween } from '@crgolden/modules/testing';
+import { newPositiveBelow } from '@crgolden/modules/testing';
 import type {
   AddToInventoryRequest,
   CatalogProductEdit,
@@ -10,8 +10,8 @@ import type {
 } from '../../src/products/inventory-item.model.ts';
 import type { CatalogSortColumn } from '../../src/catalog/catalog-api.ts';
 import { CATALOG_PAGE_SIZE } from '../../src/catalog/catalog-page-size.ts';
-import { CatalogSortDirections } from '../../src/catalog/catalog-sort-directions.ts';
-import { CONTENT_TYPE_HEADER, HttpMethods } from '../../src/app/http-headers.ts';
+import { CATALOG_SORT_DIRECTIONS } from '../../src/catalog/catalog-sort-directions.ts';
+import { CONTENT_TYPE_HEADER, HTTP_METHODS } from '../../src/app/http-headers.ts';
 import { JSON_CONTENT_TYPE } from '../../src/products/manual-chat/chat-api.ts';
 import { ODATA_COUNT } from '../../src/odata.ts';
 import {
@@ -24,12 +24,19 @@ import { NodeBufferEncodings } from './node-constants.ts';
 import { ODataQueryOptions } from './odata-constants.ts';
 
 const PORT = portArgument();
-const SEEDED_CATALOG_ROWS = CATALOG_PAGE_SIZE + randomIntBetween(1, CATALOG_PAGE_SIZE);
+const SEEDED_CATALOG_ROWS = CATALOG_PAGE_SIZE + newPositiveBelow(CATALOG_PAGE_SIZE);
 const INVENTORY_ITEM_KEY = /^\/odata\/InventoryItems\(([^)]+)\)$/;
 const INVENTORY_ITEM_VIEW_KEY = /^\/inventory\/items\/([^/]+)$/;
 const CATALOG_PRODUCT_KEY = /^\/odata\/CatalogProducts\(([^)]+)\)$/;
 const NAME_CONTAINS_FILTER = /^contains\(tolower\(Name\), tolower\('((?:[^']|'')*)'\)\)$/;
 const MODEL_NUMBER_STARTS_WITH_FILTER = /^startswith\(ModelNumber,'((?:[^']|'')*)'\)$/;
+const FIRST_LETTER = /^./;
+const SORTS_BEFORE = -1;
+const SORTS_LEVEL = 0;
+const SORTS_AFTER = 1;
+const DESCENDING_SIGN = -1;
+const ASCENDING_SIGN = 1;
+const NO_ROWS_SKIPPED = 0;
 
 type CatalogRecord = CatalogProductEdit & { id: string; createdAt: string; updatedAt: string | null };
 type ItemRecord = InventoryItemEdit & { id: string; catalogProductId: string; createdAt: string; updatedAt: string | null };
@@ -55,29 +62,29 @@ for (let seeded = 0; seeded < SEEDED_CATALOG_ROWS; seeded++) {
 }
 
 function pascalCase(record: object): Record<string, unknown> {
-  return Object.fromEntries(Object.entries(record).map(([key, value]) => [key.charAt(0).toUpperCase() + key.slice(1), value]));
+  return Object.fromEntries(Object.entries(record).map(([key, value]) => [key.replace(FIRST_LETTER, letter => letter.toUpperCase()), value]));
 }
 
 function camelCase(key: string): keyof CatalogRecord {
-  return (key.charAt(0).toLowerCase() + key.slice(1)) as keyof CatalogRecord;
+  return key.replace(FIRST_LETTER, letter => letter.toLowerCase()) as keyof CatalogRecord;
 }
 
 function compareOrdinal(left: string, right: string): number {
   if (left === right) {
-    return 0;
+    return SORTS_LEVEL;
   }
-  return left < right ? -1 : 1;
+  return left < right ? SORTS_BEFORE : SORTS_AFTER;
 }
 
 function compareNullable(left: string | number | null | undefined, right: string | number | null | undefined): number {
   if (left === right) {
-    return 0;
+    return SORTS_LEVEL;
   }
   if (left === null || left === undefined) {
-    return -1;
+    return SORTS_BEFORE;
   }
   if (right === null || right === undefined) {
-    return 1;
+    return SORTS_AFTER;
   }
   return typeof left === 'number' && typeof right === 'number' ? left - right : compareOrdinal(String(left), String(right));
 }
@@ -205,10 +212,10 @@ function listCatalog(response: ServerResponse, query: URLSearchParams): void {
   if (orderBy !== null) {
     const [orderColumn, orderDirection] = orderBy.split(' ');
     const sortKey = camelCase(orderColumn as CatalogSortColumn);
-    const direction = orderDirection === CatalogSortDirections.desc ? -1 : 1;
+    const direction = orderDirection === CATALOG_SORT_DIRECTIONS.desc ? DESCENDING_SIGN : ASCENDING_SIGN;
     matched.sort((left, right) => compareNullable(left[sortKey], right[sortKey]) * direction);
   }
-  const skip = Number(query.get(ODataQueryOptions.skip) ?? 0);
+  const skip = Number(query.get(ODataQueryOptions.skip) ?? NO_ROWS_SKIPPED);
   const top = Number(query.get(ODataQueryOptions.top) ?? matched.length);
   sendJson(response, constants.HTTP_STATUS_OK, { [ODATA_COUNT]: matched.length, value: matched.slice(skip, skip + top).map(pascalCase) });
 }
@@ -236,16 +243,16 @@ function getCatalogRecord(response: ServerResponse, id: string): void {
 }
 
 function routeInventoryItems(request: IncomingMessage, response: ServerResponse, url: URL): boolean {
-  if (url.pathname === INVENTORY_ITEMS_PATH && request.method === HttpMethods.get) {
+  if (url.pathname === INVENTORY_ITEMS_PATH && request.method === HTTP_METHODS.get) {
     listItems(response, url.searchParams);
     return true;
   }
-  if (url.pathname === INVENTORY_ITEMS_PATH && request.method === HttpMethods.post) {
+  if (url.pathname === INVENTORY_ITEMS_PATH && request.method === HTTP_METHODS.post) {
     void addItem(request, response);
     return true;
   }
   const itemViewKey = INVENTORY_ITEM_VIEW_KEY.exec(url.pathname)?.[1];
-  if (itemViewKey !== undefined && request.method === HttpMethods.get) {
+  if (itemViewKey !== undefined && request.method === HTTP_METHODS.get) {
     getItem(response, itemViewKey);
     return true;
   }
@@ -253,11 +260,11 @@ function routeInventoryItems(request: IncomingMessage, response: ServerResponse,
   if (itemKey === undefined) {
     return false;
   }
-  if (request.method === HttpMethods.patch) {
+  if (request.method === HTTP_METHODS.patch) {
     void patchItem(request, response, itemKey);
     return true;
   }
-  if (request.method === HttpMethods.delete) {
+  if (request.method === HTTP_METHODS.delete) {
     sendStatus(response, items.delete(itemKey) ? constants.HTTP_STATUS_NO_CONTENT : constants.HTTP_STATUS_NOT_FOUND);
     return true;
   }
@@ -265,7 +272,7 @@ function routeInventoryItems(request: IncomingMessage, response: ServerResponse,
 }
 
 function routeCatalog(request: IncomingMessage, response: ServerResponse, url: URL): boolean {
-  if (url.pathname === CATALOG_PRODUCTS_ODATA_PATH && request.method === HttpMethods.get) {
+  if (url.pathname === CATALOG_PRODUCTS_ODATA_PATH && request.method === HTTP_METHODS.get) {
     listCatalog(response, url.searchParams);
     return true;
   }
@@ -273,15 +280,15 @@ function routeCatalog(request: IncomingMessage, response: ServerResponse, url: U
   if (catalogKey === undefined) {
     return false;
   }
-  if (request.method === HttpMethods.get) {
+  if (request.method === HTTP_METHODS.get) {
     getCatalogRecord(response, catalogKey);
     return true;
   }
-  if (request.method === HttpMethods.patch) {
+  if (request.method === HTTP_METHODS.patch) {
     void patchCatalogRecord(request, response, catalogKey);
     return true;
   }
-  if (request.method === HttpMethods.delete) {
+  if (request.method === HTTP_METHODS.delete) {
     deleteCatalogRecord(response, catalogKey);
     return true;
   }

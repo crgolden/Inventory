@@ -22,15 +22,9 @@ export interface InventoryItemView {
   updatedAt: string | null;
 }
 
-export type InventoryItemEdit = Pick<
-  InventoryItemView,
-  'serialNumber' | 'purchaseDate' | 'pricePaid' | 'description'
->;
+export type InventoryItemEdit = Pick<InventoryItemView, 'serialNumber' | 'purchaseDate' | 'pricePaid' | 'description'>;
 
-export type CatalogProductEdit = Pick<
-  InventoryItemView,
-  'name' | 'brand' | 'modelNumber' | 'category' | 'manualUrl' | 'msrpPrice'
->;
+export type CatalogProductEdit = Pick<InventoryItemView, 'name' | 'brand' | 'modelNumber' | 'category' | 'manualUrl' | 'msrpPrice'>;
 
 export interface AddToInventoryRequest {
   name: string | null;

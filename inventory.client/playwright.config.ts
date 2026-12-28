@@ -54,7 +54,7 @@ export default defineConfig({
   ],
 
   use: {
-    baseURL: walkerBaseUrl ?? 'https://localhost:44212',
+    baseURL: walkerBaseUrl ?? 'https://localhost:4212',
     ignoreHTTPSErrors: true,
     trace: 'retain-on-failure',
   },
@@ -70,7 +70,7 @@ export default defineConfig({
     },
     {
       command: 'npm start',
-      url: 'https://localhost:44212',
+      url: 'https://localhost:4212',
       ignoreHTTPSErrors: true,
       reuseExistingServer: true,
       timeout: 60000,

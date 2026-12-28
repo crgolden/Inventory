@@ -19,17 +19,17 @@ import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { of, throwError } from 'rxjs';
 import { InventoryItemView } from '../inventory-item.model';
 import { AngularFormEvents } from '../../testing/angular-constants';
-import { AppPaths } from '../../app/app-paths';
+import { APP_PATHS } from '../../app/app-paths';
 import { ManualChatPanelComponent } from '../manual-chat/manual-chat-panel.component';
 import { utcInstantToDateTimeLocalInput } from '../../datetime-local';
 
-@Component({ changeDetection: ChangeDetectionStrategy.OnPush, template: '' })
+@Component({ changeDetection: ChangeDetectionStrategy.OnPush, template: `<ng-content />` })
 class DummyComponent {}
 
 const testRoutes: Routes = [
-  { path: AppPaths.products, component: DummyComponent },
-  { path: `${AppPaths.products}/:${newText()}`, component: DummyComponent },
-  { path: `${AppPaths.products}/${AppPaths.notFound}`, component: DummyComponent },
+  { path: APP_PATHS.products, component: DummyComponent },
+  { path: `${APP_PATHS.products}/:${newText()}`, component: DummyComponent },
+  { path: `${APP_PATHS.products}/${APP_PATHS.notFound}`, component: DummyComponent },
 ];
 
 function newWallClock(): string {

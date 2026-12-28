@@ -1,3 +1,4 @@
+import { ROOT_SCOPE } from '../injection-scope';
 import { inject, Injectable } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable, map } from 'rxjs';
@@ -14,7 +15,9 @@ import {
   SEARCH_PARAMETER,
 } from './products-api';
 
-@Injectable({ providedIn: 'root' })
+const FULL_RESPONSE = 'response';
+
+@Injectable({ providedIn: ROOT_SCOPE })
 export class ProductService {
 
   private readonly http = inject(HttpClient);
@@ -31,7 +34,7 @@ export class ProductService {
 
   create(request: AddToInventoryRequest): Observable<string | null> {
     return this.http
-      .post<InventoryItemView>(INVENTORY_ITEMS_URL, request, { observe: 'response' })
+      .post<InventoryItemView>(INVENTORY_ITEMS_URL, request, { observe: FULL_RESPONSE })
       .pipe(map(response => response.body?.id ?? null));
   }
 

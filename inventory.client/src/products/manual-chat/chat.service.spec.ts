@@ -11,14 +11,14 @@ import {
   frameNotJsonMessage,
   frameWithoutDeltaMessage,
   MERGE_PATCH_CONTENT_TYPE,
-  SseFraming,
+  SSE_FRAMING,
 } from './chat-api';
-import { CONTENT_TYPE_HEADER, HttpMethods } from '../../app/http-headers';
-import { ChatRoles } from './chat.model';
+import { CONTENT_TYPE_HEADER, HTTP_METHODS } from '../../app/http-headers';
+import { CHAT_ROLES } from './chat.model';
 import { firstValueFrom } from 'rxjs';
 
 function sseFrame(data: string): string {
-  return `${SseFraming.dataPrefix}${data}\n\n`;
+  return `${SSE_FRAMING.dataPrefix}${data}\n\n`;
 }
 
 function deltaFrame(content: unknown): string {
@@ -26,7 +26,7 @@ function deltaFrame(content: unknown): string {
 }
 
 function streamOf(...frames: string[]): string {
-  return [...frames, sseFrame(SseFraming.done)].join('');
+  return [...frames, sseFrame(SSE_FRAMING.done)].join('');
 }
 
 describe('ChatService', () => {
@@ -48,7 +48,7 @@ describe('ChatService', () => {
     const title = newDisplayName();
     const promise = firstValueFrom(service.getChat(chatId));
     const req = httpMock.expectOne(chatUrl(chatId));
-    expect(req.request.method).toBe(HttpMethods.get);
+    expect(req.request.method).toBe(HTTP_METHODS.get);
     req.flush({ chatId, title, createdAt: newCountCeiling() });
     const result = await promise;
     expect(result.chatId).toBe(chatId);
@@ -59,7 +59,7 @@ describe('ChatService', () => {
     const chatId = newId();
     const promise = firstValueFrom(service.createChat());
     const req = httpMock.expectOne(CHATS_URL);
-    expect(req.request.method).toBe(HttpMethods.post);
+    expect(req.request.method).toBe(HTTP_METHODS.post);
     req.flush({ chatId, title: null, createdAt: newCountCeiling() });
     const result = await promise;
     expect(result.chatId).toBe(chatId);
@@ -71,7 +71,7 @@ describe('ChatService', () => {
     const title = newDisplayName();
     const promise = firstValueFrom(service.updateChatTitle(chatId, title));
     const req = httpMock.expectOne(chatUrl(chatId));
-    expect(req.request.method).toBe(HttpMethods.patch);
+    expect(req.request.method).toBe(HTTP_METHODS.patch);
     expect(req.request.headers.get(CONTENT_TYPE_HEADER)).toBe(MERGE_PATCH_CONTENT_TYPE);
     expect(req.request.body).toEqual({ title });
     req.flush(null, { status: HttpStatusCode.NoContent, statusText: newText() });
@@ -82,7 +82,7 @@ describe('ChatService', () => {
     const chatId = newId();
     const promise = firstValueFrom(service.deleteChat(chatId));
     const req = httpMock.expectOne(chatUrl(chatId));
-    expect(req.request.method).toBe(HttpMethods.delete);
+    expect(req.request.method).toBe(HTTP_METHODS.delete);
     req.flush(null, { status: HttpStatusCode.NoContent, statusText: newText() });
     await promise;
   });
@@ -90,12 +90,12 @@ describe('ChatService', () => {
   it('getChatMessages GETs the correct URL and returns messages', async () => {
     const chatId = newId();
     const history = [
-      { role: ChatRoles.user, text: newText() },
-      { role: ChatRoles.assistant, text: newText() },
+      { role: CHAT_ROLES.user, text: newText() },
+      { role: CHAT_ROLES.assistant, text: newText() },
     ];
     const promise = firstValueFrom(service.getChatMessages(chatId));
     const req = httpMock.expectOne(chatMessagesUrl(chatId));
-    expect(req.request.method).toBe(HttpMethods.get);
+    expect(req.request.method).toBe(HTTP_METHODS.get);
     req.flush(history);
     expect(await promise).toEqual(history);
   });
@@ -106,7 +106,7 @@ describe('ChatService', () => {
     const output = newText();
     const promise = firstValueFrom(service.sendMessage(chatId, input));
     const req = httpMock.expectOne(chatMessagesUrl(chatId));
-    expect(req.request.method).toBe(HttpMethods.post);
+    expect(req.request.method).toBe(HTTP_METHODS.post);
     expect(req.request.body).toEqual({ input });
     req.flush({ output, chatId });
     const response = await promise;
@@ -143,7 +143,7 @@ describe('ChatService', () => {
     expect(deltas).toEqual(contents);
     expect(fetchSpy).toHaveBeenCalledWith(
       chatStreamUrl(chatId),
-      expect.objectContaining({ method: HttpMethods.post }),
+      expect.objectContaining({ method: HTTP_METHODS.post }),
     );
     fetchSpy.mockRestore();
   });

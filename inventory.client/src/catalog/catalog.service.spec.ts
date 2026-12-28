@@ -4,6 +4,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { firstValueFrom } from 'rxjs';
 import {
   LARGEST_PERCENT,
+  newBlankText,
   newCount,
   newDisplayName,
   newId,
@@ -12,12 +13,15 @@ import {
   newUtcInstant,
 } from '@crgolden/modules/testing';
 import { CatalogParams, CatalogService } from './catalog.service';
-import { CATALOG_ODATA_URL, CatalogSortColumns, nameContainsFilter } from './catalog-api';
+import { CATALOG_ODATA_URL, CATALOG_SORT_COLUMNS, nameContainsFilter } from './catalog-api';
 import { CatalogProduct } from './catalog-product.model';
 import { ODATA_COUNT } from '../odata';
-import { CatalogSortDirections } from './catalog-sort-directions';
-import { HttpMethods } from '../app/http-headers';
+import { FIRST_PAGE } from './catalog-query';
+import { CATALOG_SORT_DIRECTIONS } from './catalog-sort-directions';
+import { HTTP_METHODS } from '../app/http-headers';
 import { ODataQueryOptions } from '../testing/odata-constants';
+
+const NO_ROWS = 0;
 
 function newPrice(): number {
   return newCount() + newPercent() / LARGEST_PERCENT;
@@ -48,15 +52,18 @@ const mockProduct: CatalogProduct = {
 };
 
 const defaultParams: CatalogParams = {
-  orderBy: CatalogSortColumns.name,
-  orderDir: CatalogSortDirections.asc,
-  page: 1,
+  orderBy: CATALOG_SORT_COLUMNS.name,
+  orderDir: CATALOG_SORT_DIRECTIONS.asc,
+  page: FIRST_PAGE,
   pageSize: newCount(),
 };
 
+function envelope(value: object[]): object {
+  return { [ODATA_COUNT]: value.length, value };
+}
+
 function params(urlWithParams: string): URLSearchParams {
-  const idx = urlWithParams.indexOf('?');
-  return new URLSearchParams(idx >= 0 ? urlWithParams.slice(idx + 1) : '');
+  return new URL(urlWithParams, document.baseURI).searchParams;
 }
 
 describe('CatalogService', () => {
@@ -81,8 +88,8 @@ describe('CatalogService', () => {
       service.getAll(defaultParams).subscribe();
 
       const req = http.expectOne(r => r.urlWithParams.startsWith(CATALOG_ODATA_URL));
-      expect(req.request.method).toBe(HttpMethods.get);
-      req.flush({ [ODATA_COUNT]: 0, value: [] });
+      expect(req.request.method).toBe(HTTP_METHODS.get);
+      req.flush(envelope([]));
     });
 
     it('sends $count=true', () => {
@@ -90,7 +97,7 @@ describe('CatalogService', () => {
 
       const req = http.expectOne(r => r.urlWithParams.startsWith(CATALOG_ODATA_URL));
       expect(params(req.request.urlWithParams).get(ODataQueryOptions.count)).toBe(String(true));
-      req.flush({ [ODATA_COUNT]: 0, value: [] });
+      req.flush(envelope([]));
     });
 
     it('sends $orderby with direction', () => {
@@ -98,20 +105,20 @@ describe('CatalogService', () => {
 
       const req = http.expectOne(r => r.urlWithParams.startsWith(CATALOG_ODATA_URL));
       expect(params(req.request.urlWithParams).get(ODataQueryOptions.orderBy)).toBe(
-        `${CatalogSortColumns.name} ${CatalogSortDirections.asc}`,
+        `${CATALOG_SORT_COLUMNS.name} ${CATALOG_SORT_DIRECTIONS.asc}`,
       );
-      req.flush({ [ODATA_COUNT]: 0, value: [] });
+      req.flush(envelope([]));
     });
 
     it('sends $top and $skip for the first page', () => {
       const pageSize = newCount();
-      service.getAll({ ...defaultParams, page: 1, pageSize }).subscribe();
+      service.getAll({ ...defaultParams, page: FIRST_PAGE, pageSize }).subscribe();
 
       const req = http.expectOne(r => r.urlWithParams.startsWith(CATALOG_ODATA_URL));
       const p = params(req.request.urlWithParams);
       expect(p.get(ODataQueryOptions.top)).toBe(String(pageSize));
-      expect(p.get(ODataQueryOptions.skip)).toBe(String(0));
-      req.flush({ [ODATA_COUNT]: 0, value: [] });
+      expect(p.get(ODataQueryOptions.skip)).toBe(String(NO_ROWS));
+      req.flush(envelope([]));
     });
 
     it('skips the pages before the requested one', () => {
@@ -121,7 +128,7 @@ describe('CatalogService', () => {
 
       const req = http.expectOne(r => r.urlWithParams.startsWith(CATALOG_ODATA_URL));
       expect(params(req.request.urlWithParams).get(ODataQueryOptions.skip)).toBe(String((page - 1) * pageSize));
-      req.flush({ [ODATA_COUNT]: 0, value: [] });
+      req.flush(envelope([]));
     });
 
     it('applies tolower contains $filter when search is provided', () => {
@@ -132,7 +139,7 @@ describe('CatalogService', () => {
       const filter = params(req.request.urlWithParams).get(ODataQueryOptions.filter);
       expect(filter).not.toBeNull();
       expect(filter).toBe(nameContainsFilter(search));
-      req.flush({ [ODATA_COUNT]: 0, value: [] });
+      req.flush(envelope([]));
     });
 
     it('doubles an apostrophe so the OData string literal is not closed early', () => {
@@ -144,7 +151,7 @@ describe('CatalogService', () => {
       const filter = params(req.request.urlWithParams).get(ODataQueryOptions.filter);
       expect(filter).not.toBeNull();
       expect(filter).toContain(`'${before}''${after}'`);
-      req.flush({ [ODATA_COUNT]: 0, value: [] });
+      req.flush(envelope([]));
     });
 
     it('trims whitespace from the search term', () => {
@@ -155,15 +162,15 @@ describe('CatalogService', () => {
       const filter = params(req.request.urlWithParams).get(ODataQueryOptions.filter);
       expect(filter).not.toBeNull();
       expect(filter).toBe(nameContainsFilter(search));
-      req.flush({ [ODATA_COUNT]: 0, value: [] });
+      req.flush(envelope([]));
     });
 
-    it('does not include $filter when search is empty', () => {
-      service.getAll({ ...defaultParams, search: '' }).subscribe();
+    it('does not include $filter when search is blank', () => {
+      service.getAll({ ...defaultParams, search: newBlankText() }).subscribe();
 
       const req = http.expectOne(r => r.urlWithParams.startsWith(CATALOG_ODATA_URL));
       expect(params(req.request.urlWithParams).has(ODataQueryOptions.filter)).toBe(false);
-      req.flush({ [ODATA_COUNT]: 0, value: [] });
+      req.flush(envelope([]));
     });
 
     it('unwraps the OData envelope and maps PascalCase response to CatalogProduct', async () => {
@@ -171,10 +178,7 @@ describe('CatalogService', () => {
 
       http
         .expectOne(r => r.urlWithParams.startsWith(CATALOG_ODATA_URL))
-        .flush({
-          [ODATA_COUNT]: 1,
-          value: [mockApiProduct],
-        });
+        .flush(envelope([mockApiProduct]));
 
       const page = await promise;
       expect(page.items).toEqual([mockProduct]);
@@ -185,9 +189,8 @@ describe('CatalogService', () => {
 
       http
         .expectOne(r => r.urlWithParams.startsWith(CATALOG_ODATA_URL))
-        .flush({
-          [ODATA_COUNT]: 1,
-          value: [
+        .flush(
+          envelope([
             {
               ...mockApiProduct,
               OwnerId: newId(),
@@ -196,8 +199,8 @@ describe('CatalogService', () => {
               PricePaid: newPrice(),
               Description: newText(),
             },
-          ],
-        });
+          ]),
+        );
 
       const page = await promise;
       expect(Object.keys(page.items[0]).sort()).toEqual(Object.keys(mockProduct).sort());
@@ -224,17 +227,17 @@ describe('CatalogService', () => {
       http.expectOne(r => r.urlWithParams.startsWith(CATALOG_ODATA_URL)).flush({ value: [] });
 
       const page = await promise;
-      expect(page.total).toBe(0);
+      expect(page.total).toBe(NO_ROWS);
     });
 
     it('sends desc orderDir correctly', () => {
-      service.getAll({ ...defaultParams, orderBy: CatalogSortColumns.msrpPrice, orderDir: CatalogSortDirections.desc }).subscribe();
+      service.getAll({ ...defaultParams, orderBy: CATALOG_SORT_COLUMNS.msrpPrice, orderDir: CATALOG_SORT_DIRECTIONS.desc }).subscribe();
 
       const req = http.expectOne(r => r.urlWithParams.startsWith(CATALOG_ODATA_URL));
       expect(params(req.request.urlWithParams).get(ODataQueryOptions.orderBy)).toBe(
-        `${CatalogSortColumns.msrpPrice} ${CatalogSortDirections.desc}`,
+        `${CATALOG_SORT_COLUMNS.msrpPrice} ${CATALOG_SORT_DIRECTIONS.desc}`,
       );
-      req.flush({ [ODATA_COUNT]: 0, value: [] });
+      req.flush(envelope([]));
     });
   });
 
@@ -243,7 +246,7 @@ describe('CatalogService', () => {
       service.getById(mockProduct.id).subscribe();
 
       const req = http.expectOne(`${CATALOG_ODATA_URL}(${mockProduct.id})`);
-      expect(req.request.method).toBe(HttpMethods.get);
+      expect(req.request.method).toBe(HTTP_METHODS.get);
       req.flush(mockApiProduct);
     });
 

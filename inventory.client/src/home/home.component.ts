@@ -13,14 +13,18 @@ import {
 } from '@ng-icons/lucide';
 import { AuthService } from '../auth/auth.service';
 import { benefitCardId } from './home-ids';
+import { PAGE_TITLES, pageTitle } from '../page-title';
 
-type BenefitIcon =
-  | 'lucideBook'
-  | 'lucideCalendarCheck'
-  | 'lucideDollarSign'
-  | 'lucideFileText'
-  | 'lucideShieldCheck'
-  | 'lucideWrench';
+const BENEFIT_ICONS = {
+  lucideBook,
+  lucideCalendarCheck,
+  lucideDollarSign,
+  lucideFileText,
+  lucideShieldCheck,
+  lucideWrench,
+};
+
+type BenefitIcon = keyof typeof BENEFIT_ICONS;
 
 interface Benefit {
   icon: BenefitIcon;
@@ -28,21 +32,47 @@ interface Benefit {
   body: string;
 }
 
+const BENEFITS: readonly Benefit[] = [
+  {
+    icon: 'lucideShieldCheck',
+    title: 'Insurance Claims',
+    body: 'Serial numbers and purchase dates on hand when you need them most — speed up claims and maximize your payouts.'
+  },
+  {
+    icon: 'lucideWrench',
+    title: 'Maintenance Scheduling',
+    body: 'Track every appliance, vehicle, and device so you never miss a service interval or void a warranty.'
+  },
+  {
+    icon: 'lucideFileText',
+    title: 'Estate & Will Preparation',
+    body: 'An organized inventory simplifies asset documentation and saves your loved ones hours of guesswork.'
+  },
+  {
+    icon: 'lucideBook',
+    title: 'User Manual Access',
+    body: 'AI-powered search locates any product manual instantly — no more hunting through boxes or manufacturer sites.'
+  },
+  {
+    icon: 'lucideCalendarCheck',
+    title: 'Warranty Tracking',
+    body: 'Know exactly what is covered, for how long, and when to act — before coverage lapses.'
+  },
+  {
+    icon: 'lucideDollarSign',
+    title: 'Resale Value',
+    body: 'Accurate records with serial numbers and service history boost buyer confidence and command higher prices.'
+  }
+];
+
+const TEMPLATE_URL = './home.component.html';
+
 @Component({
   selector: 'app-home',
   imports: [RouterLink, NgIcon, ButtonPrimaryDirective, ButtonSecondaryDirective, CardDirective, PageContainerDirective],
-  templateUrl: './home.component.html',
+  templateUrl: TEMPLATE_URL,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  viewProviders: [
-    provideIcons({
-      lucideBook,
-      lucideCalendarCheck,
-      lucideDollarSign,
-      lucideFileText,
-      lucideShieldCheck,
-      lucideWrench,
-    }),
-  ],
+  viewProviders: [provideIcons(BENEFIT_ICONS)],
 })
 export class HomeComponent implements OnInit {
 
@@ -50,40 +80,9 @@ export class HomeComponent implements OnInit {
   readonly authService = inject(AuthService);
   protected readonly benefitCardId = benefitCardId;
 
-  readonly benefits: readonly Benefit[] = [
-    {
-      icon: 'lucideShieldCheck',
-      title: 'Insurance Claims',
-      body: 'Serial numbers and purchase dates on hand when you need them most — speed up claims and maximize your payouts.'
-    },
-    {
-      icon: 'lucideWrench',
-      title: 'Maintenance Scheduling',
-      body: 'Track every appliance, vehicle, and device so you never miss a service interval or void a warranty.'
-    },
-    {
-      icon: 'lucideFileText',
-      title: 'Estate & Will Preparation',
-      body: 'An organized inventory simplifies asset documentation and saves your loved ones hours of guesswork.'
-    },
-    {
-      icon: 'lucideBook',
-      title: 'User Manual Access',
-      body: 'AI-powered search locates any product manual instantly — no more hunting through boxes or manufacturer sites.'
-    },
-    {
-      icon: 'lucideCalendarCheck',
-      title: 'Warranty Tracking',
-      body: 'Know exactly what is covered, for how long, and when to act — before coverage lapses.'
-    },
-    {
-      icon: 'lucideDollarSign',
-      title: 'Resale Value',
-      body: 'Accurate records with serial numbers and service history boost buyer confidence and command higher prices.'
-    }
-  ];
+  readonly benefits = BENEFITS;
 
   ngOnInit(): void {
-    this.titleService.setTitle('Inventory | Home');
+    this.titleService.setTitle(pageTitle(PAGE_TITLES.home));
   }
 }

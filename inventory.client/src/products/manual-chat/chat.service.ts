@@ -1,8 +1,9 @@
+import { ROOT_SCOPE } from '../../injection-scope';
 import { inject, Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, type Subscriber } from 'rxjs';
 import { Chat, ChatHistoryMessage, ChatResponse } from './chat.model';
-import { CONTENT_TYPE_HEADER, CSRF_HEADER, CSRF_HEADER_VALUE, HttpMethods } from '../../app/http-headers';
+import { CONTENT_TYPE_HEADER, CSRF_HEADER, CSRF_HEADER_VALUE, HTTP_METHODS } from '../../app/http-headers';
 import {
   CHATS_URL,
   chatMessagesUrl,
@@ -12,62 +13,77 @@ import {
   frameWithoutDeltaMessage,
   JSON_CONTENT_TYPE,
   MERGE_PATCH_CONTENT_TYPE,
-  SseFraming,
+  SSE_FRAMING,
 } from './chat-api';
+
+const FRAME_KINDS = {
+  content: 'content',
+  done: 'done',
+  failed: 'failed',
+  ignored: 'ignored',
+} as const;
+
+const DELTA_FIELD = 'delta';
+
+const CONTENT_FIELD = 'content';
+
+const SEND_COOKIES = 'include';
+
+const ABORT_ERROR_NAME = 'AbortError';
 
 interface StreamDelta {
   delta: { content: string };
 }
 
 function isStreamDelta(value: unknown): value is StreamDelta {
-  if (typeof value !== 'object' || value === null || !('delta' in value)) {
+  if (typeof value !== 'object' || value === null || !(DELTA_FIELD in value)) {
     return false;
   }
 
   const delta = value.delta;
   return typeof delta === 'object'
     && delta !== null
-    && 'content' in delta
+    && CONTENT_FIELD in delta
     && typeof delta.content === 'string';
 }
 
 type StreamFrame =
-  | { kind: 'content'; content: string }
-  | { kind: 'done' }
-  | { kind: 'failed'; message: string }
-  | { kind: 'ignored' };
+  | { kind: typeof FRAME_KINDS.content; content: string }
+  | { kind: typeof FRAME_KINDS.done }
+  | { kind: typeof FRAME_KINDS.failed; message: string }
+  | { kind: typeof FRAME_KINDS.ignored };
 
 function readFrame(line: string): StreamFrame {
-  if (!line.startsWith(SseFraming.dataPrefix)) {
-    return { kind: 'ignored' };
+  if (!line.startsWith(SSE_FRAMING.dataPrefix)) {
+    return { kind: FRAME_KINDS.ignored };
   }
-  const data = line.slice(SseFraming.dataPrefix.length).trim();
-  if (data === SseFraming.done) {
-    return { kind: 'done' };
+  const data = line.slice(SSE_FRAMING.dataPrefix.length).trim();
+  if (data === SSE_FRAMING.done) {
+    return { kind: FRAME_KINDS.done };
   }
   let parsed: unknown;
   try {
     parsed = JSON.parse(data);
   } catch {
-    return { kind: 'failed', message: frameNotJsonMessage(data) };
+    return { kind: FRAME_KINDS.failed, message: frameNotJsonMessage(data) };
   }
   return isStreamDelta(parsed)
-    ? { kind: 'content', content: parsed.delta.content }
-    : { kind: 'failed', message: frameWithoutDeltaMessage(data) };
+    ? { kind: FRAME_KINDS.content, content: parsed.delta.content }
+    : { kind: FRAME_KINDS.failed, message: frameWithoutDeltaMessage(data) };
 }
 
 function emitFramesUntilTheStreamEnds(lines: string[], subscriber: Subscriber<string>): boolean {
   for (const line of lines) {
     const frame = readFrame(line);
-    if (frame.kind === 'done') {
+    if (frame.kind === FRAME_KINDS.done) {
       subscriber.complete();
       return true;
     }
-    if (frame.kind === 'failed') {
+    if (frame.kind === FRAME_KINDS.failed) {
       subscriber.error(new Error(frame.message));
       return true;
     }
-    if (frame.kind === 'content') {
+    if (frame.kind === FRAME_KINDS.content) {
       subscriber.next(frame.content);
     }
   }
@@ -97,7 +113,7 @@ async function pumpStream(body: ReadableStream<Uint8Array>, subscriber: Subscrib
   }
 }
 
-@Injectable({ providedIn: 'root' })
+@Injectable({ providedIn: ROOT_SCOPE })
 export class ChatService {
 
   private readonly http = inject(HttpClient);
@@ -133,12 +149,12 @@ export class ChatService {
       const controller = new AbortController();
 
       fetch(chatStreamUrl(chatId), {
-        method: HttpMethods.post,
+        method: HTTP_METHODS.post,
         headers: {
           [CONTENT_TYPE_HEADER]: JSON_CONTENT_TYPE,
           [CSRF_HEADER]: CSRF_HEADER_VALUE,
         },
-        credentials: 'include',
+        credentials: SEND_COOKIES,
         body: JSON.stringify({ input }),
         signal: controller.signal,
       })
@@ -156,7 +172,7 @@ export class ChatService {
           await pumpStream(response.body, subscriber);
         })
         .catch(err => {
-          if ((err as Error).name !== 'AbortError') {
+          if ((err as Error).name !== ABORT_ERROR_NAME) {
             subscriber.error(err);
           }
         });

@@ -3,18 +3,17 @@ import { HomeComponent } from './home.component';
 import { AuthService } from '../auth/auth.service';
 import { By } from '@angular/platform-browser';
 import { provideRouter, Routes } from '@angular/router';
-import { Component, ChangeDetectionStrategy } from '@angular/core';
-import { signal } from '@angular/core';
-import { AppPaths, PRODUCTS_URL } from '../app/app-paths';
+import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
+import { APP_PATHS, PRODUCTS_URL, INDEX_PATH } from '../app/app-paths';
 import { BFF_LOGIN_URL } from '../auth/auth-contract';
 import { BENEFIT_CARD_ID_PREFIX } from './home-ids';
 
-@Component({ changeDetection: ChangeDetectionStrategy.OnPush, template: '' })
+@Component({ changeDetection: ChangeDetectionStrategy.OnPush, template: `<ng-content />` })
 class DummyComponent {}
 
 const testRoutes: Routes = [
-  { path: '', component: DummyComponent },
-  { path: AppPaths.products, component: DummyComponent },
+  { path: INDEX_PATH, component: DummyComponent },
+  { path: APP_PATHS.products, component: DummyComponent },
 ];
 
 describe('HomeComponent', () => {

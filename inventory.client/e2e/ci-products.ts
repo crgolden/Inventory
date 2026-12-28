@@ -7,8 +7,6 @@ import { INVENTORY_ITEMS_URL } from '../src/products/products-api';
 import { PRODUCT_ROW_ID_PREFIX, confirmDeleteProductId, deleteProductId } from '../src/product-row-ids';
 
 const NO_ROWS = 0;
-const E2E_PRODUCT_PREFIX = e2eSettings.productNamePrefix;
-const E2E_MODEL_PREFIX = e2eSettings.modelNumberPrefix;
 
 export interface NewProduct {
   readonly name: string;
@@ -18,14 +16,14 @@ export interface NewProduct {
 
 export function newProduct(): NewProduct {
   return {
-    name: `${E2E_PRODUCT_PREFIX} ${newDisplayName()}`,
+    name: `${e2eSettings.productNamePrefix} ${newDisplayName()}`,
     brand: newDisplayName(),
-    modelNumber: `${E2E_MODEL_PREFIX}-${newText()}`,
+    modelNumber: `${e2eSettings.modelNumberPrefix}-${newText()}`,
   };
 }
 
 export async function sweepE2eProducts(page: Page): Promise<void> {
-  await sweepProducts(page, { productNamePrefix: E2E_PRODUCT_PREFIX, modelNumberPrefix: E2E_MODEL_PREFIX });
+  await sweepProducts(page, { productNamePrefix: e2eSettings.productNamePrefix, modelNumberPrefix: e2eSettings.modelNumberPrefix });
 }
 
 export async function deleteProductThroughTheList(page: Page, product: ListedProduct): Promise<void> {
