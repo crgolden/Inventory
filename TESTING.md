@@ -400,7 +400,7 @@ Do not run Git commands when implementing or verifying Playwright reporting chan
 ## Local SonarCloud analysis
 
 Generate coverage files first, then run from the repo root. Unit coverage is OpenCover (branch-bearing,
-via `coverlet.console` pinned in `dotnet-tools.json`, restored with `dotnet tool restore`) and the frontend
+via `coverlet.console` pinned in `.config/dotnet-tools.json`, restored with `dotnet tool restore`) and the frontend
 emits LCOV. SonarCloud unions the two. **The browser E2E suite contributes no coverage report**: it drives a
 deployed BFF out of process, so nothing instruments it, and `inventory.client/e2e/**` sits in
 `sonar.coverage.exclusions` rather than `sonar.exclusions` so the specs are still analyzed as code.
