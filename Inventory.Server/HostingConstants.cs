@@ -22,6 +22,8 @@ internal static class HostingConstants
 
     internal const string SubjectClaim = "sub";
 
+    internal const string SessionIdClaim = "sid";
+
     internal const string EmailClaim = "email";
 
     internal const string UserIdLogProperty = "UserId";

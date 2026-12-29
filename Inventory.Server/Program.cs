@@ -199,9 +199,10 @@ try
         webApplication.UseHsts();
     }
 
-    webApplication.UseHttpsRedirection().UseAuthorization();
+    webApplication.UseHttpsRedirection().UseAuthentication().UseAuthorization();
     webApplication.Use((ctx, next) =>
     {
+        CallerTrace.Tag(Activity.Current, ctx.User);
         if (ctx.User.Identity?.IsAuthenticated != true)
         {
             return next(ctx);
@@ -214,9 +215,7 @@ try
         }
     });
     webApplication.MapHealthChecks(TracedRequests.HealthPathPrefix).DisableHttpMetrics();
-    webApplication
-        .UseAuthentication()
-        .UseBff();
+    webApplication.UseBff();
     webApplication.MapRemoteBffApiEndpoint(HostingConstants.ManualsApiPath, manualsApiAddress).WithAccessToken();
     webApplication.MapRemoteBffApiEndpoint(HostingConstants.ProductsApiPath, productsApiAddress).WithAccessToken();
     webApplication.MapRemoteBffApiEndpoint(HostingConstants.CatalogApiPath, productsApiAddress);

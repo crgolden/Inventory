@@ -28,7 +28,7 @@ flowchart LR
 |---|---|
 | `Inventory.Server/Program.cs` | configuration, the OIDC handler, the three remote API endpoints, the production-only telemetry, logging and data protection |
 | `Inventory.Server/Authentication/ListeningAddress.cs` | builds the OIDC redirect and post-logout URIs from the address the server listens on outside production |
-| `Inventory.Server/Logging/`, `Telemetry/`, `Extensions/` | the Duende license-notice filter, request log levels, which requests are traced, required-setting reads |
+| `Inventory.Server/Logging/`, `Telemetry/`, `Extensions/` | the Duende license-notice filter, request log levels, which requests are traced and who made them, required-setting reads |
 | `inventory.client/src/app/` | the shell: routes, the HTTP interceptor (`X-CSRF: 1`, `X-Request-ID`, credentials), the silent-login iframe |
 | `inventory.client/src/catalog/` | the anonymous catalog list and detail pages, their resolvers and the URL-held list state |
 | `inventory.client/src/products/` | the signed-in product list, detail, create and edit forms, and the manual-finder chat panel |
@@ -87,3 +87,6 @@ Each dependency is one required setting, read in `Inventory.Server/Program.cs`, 
 Azure App Service. In production the BFF signs in to Azure with `DefaultAzureCredential`, reads its secrets from Key
 Vault-referenced App Service settings, keeps data-protection keys in Blob Storage encrypted with a Key Vault key,
 exports traces and metrics over OTLP to `AlloyEndpoint`, and ships logs to Elasticsearch with Serilog.
+
+Each signed-in request's trace carries `enduser.id` (the user's `sub`) and `session.hash` (a SHA-256 hash of the
+sign-in's `sid`, never the `sid` itself), so one sign-in can be followed across requests and addresses.
